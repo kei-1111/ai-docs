@@ -7,7 +7,8 @@ description: Create a pull request via the GitHub CLI (gh) from the current bran
 
 ## Task overview
 
-Inspect the changes on the current branch and create a pull request using the GitHub CLI (gh).
+Inspect the changes on the current branch, create a pull request using the GitHub CLI (gh), and
+leave the self-review comments the diff calls for.
 
 ## Convention
 
@@ -34,6 +35,15 @@ Follow `.claude/rules/git-workflow.md` — Pull Requests (read it first):
    - Run `git push -u origin <branch-name>` if needed
    - Create the PR with `gh pr create`
    - Print the URL of the created PR
+
+3. **Self-review the diff**
+   - Read the diff once as its reviewer and leave a comment on each line that meets the
+     self-review test in `.claude/rules/git-workflow.md` — Pull Requests, stating the constraint
+     or the reason, not how it was arrived at
+   - Submit them as one review so the PR gets one notification:
+     `gh api repos/{owner}/{repo}/pulls/<number>/reviews --input <json>` with
+     `"event": "COMMENT"` and one `comments` entry (`path`, `line`, `side: "RIGHT"`, `body`)
+     per line
 
 ## Notes
 

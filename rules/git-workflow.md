@@ -31,6 +31,7 @@ create-commit / create-issue / create-pr / triage-pr-reviews skills. Project-spe
 - Title: the corresponding Issue title verbatim; base branch is always `main`
 - Body follows `.github/PULL_REQUEST_TEMPLATE.md` (canonical — its inline comments state which optional sections apply)
 - Bodies stay at overview level: one bullet per aspect of the change and its impact — never enumerate what the diff already shows (files, symbols, renames), never restate the linked Issue; name a symbol only when the impact statement needs it
+- Whatever explains one place in the diff — a choice the code cannot express that neither the Issue nor a commit message answers — is a self-review comment on that diff line, admitted by the same test as a source comment (`.claude/rules/working-agreement.md` — Comments); the body never carries it, and when nothing qualifies nothing is posted
 - Keep PRs reviewable (up to ~500 lines) and don't repeat information already in the Issue or diff
 - Merge method: a merge commit — never switch to squash/rebase without an explicit user instruction
 
