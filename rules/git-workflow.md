@@ -20,6 +20,7 @@ create-commit / create-issue / create-pr / triage-pr-reviews skills. Project-spe
 
 - Title in the same Conventional Commits format as commits (`<type>: <description>`, scope optional), the type being the chosen template's frontmatter prefix in `.github/ISSUE_TEMPLATE/`; title and body in English, mirroring that template's headings
 - Bodies state what to do and its outcome; a past change appears only as the current state to fix — never as what introduced it, what it did not cause, or the review that found the item
+- Under the template's headings goes only what a reader needs to decide on the work and to recognize it done; whatever serves the implementer alone — the approach, the mechanics, file-level findings — is collapsed in `<details>` blocks at the end of the body, still the spec but not the reading
 - One responsibility per Issue; close when completed
 - Filing many findings at once (audits, review sweeps): batch them into per-kind checklist Issues — never one Issue per finding
 - One Issue maps to one PR — never split an Issue's items across PRs; when a change feels PR-splittable, split the Issue instead, and keep Issue bodies free of "separate PRs" phrasing

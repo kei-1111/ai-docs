@@ -24,11 +24,13 @@ written beneath them.
 
 1. **Classify** — choose the matching template; confirm only when the type materially changes the task
 2. **Study conventions** — inspect recent Issues and read the matching template from the target branch
-3. **Compose** — write the title with the template prefix and the body under the template's `##` headings:
-   - When investigation preceded the filing, the main body carries only its conclusions; append
-     an `## Investigation` section at the end of the body so the recorded findings are visible,
-     with the detail (evidence, measurements, file findings) collapsed beneath the heading in a
-     `<details><summary>…</summary></details>` block
+3. **Compose** — write the title with the template prefix and the body under the template's `##`
+   headings, at the level `.claude/rules/git-workflow.md` — Issues sets; the detail follows at the
+   end of the body in collapsed blocks:
+   - `<details><summary>Implementation</summary>…</details>` — the approach and the acceptance
+     mechanics the implementer works from
+   - `<details><summary>Investigation</summary>…</details>` — when investigation preceded the
+     filing: the evidence, measurements and file findings behind the body's conclusions
 4. **Verify the premises** — when the Issue's justification rests on prior investigation — a
    root-cause analysis, a claim that something is missing or impossible, API or version
    availability, a statement of current behavior — do not file on the investigator's word:
