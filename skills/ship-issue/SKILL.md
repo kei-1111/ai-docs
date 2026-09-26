@@ -43,8 +43,9 @@ to the user directly.
    confirm `git diff --staged` matches the reviewed diff, and run `create-commit` — repeat until
    everything reviewed is committed. With no sign-off pause in the chain, self-contained,
    cherry-pickable units are what keep the work reviewable and reversible
-4. **Create PR** — run `create-pr`; any deviation from the Issue goes into the PR body's
-   Summary — reviewers need it there, not in the report
+4. **Create PR** — run `create-pr`; a deviation from the Issue is already in the Issue body
+   (`.claude/rules/git-workflow.md` — Issues), so the PR Summary names it in one sentence and
+   the report does not repeat it
 5. **Report** — one consolidated report, in three parts:
    - Text: open with a prose overview of what was changed and why, then changed files,
      validation results, review rounds with fixed/rejected findings, docs updated,

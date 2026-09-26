@@ -25,7 +25,8 @@ Follow `.claude/rules/git-workflow.md` — Pull Requests (read it first):
    - Run `gh issue view` to fetch Issue information and reuse the Issue title as the PR title
    - Build the body from `.github/PULL_REQUEST_TEMPLATE.md` (canonical): reproduce its
      headings and follow its inline comments for which optional sections apply
-   - Verification shows up solely as the template's checklist states
+   - Verification shows up solely as the template's checklist states, with what could not be
+     validated named under it
    - For a user-visible UI change, capture Before and After images of the affected screens by
      driving the running product, reference the image files where the template places them, and
      pass each to the repeatable `--attach` flag (`gh pr create --attach <image>`) — gh uploads
