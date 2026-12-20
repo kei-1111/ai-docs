@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Read-only Codex runner shared by codex_review.sh and second-opinion: runs
 # `codex exec --sandbox read-only` from the repository root with the model
-# pinned here, the prompt on stdin (a long inline argument can hang the CLI at
-# startup), and prints the final message, failing when it is blank.
+# pinned in codex_model.sh, the prompt on stdin (a long inline argument can
+# hang the CLI at startup), and prints the final message, failing when it is
+# blank.
 # Usage: scripts/codex_exec.sh <prompt-file>
 set -u -o pipefail
 
-model=gpt-6.3-astra
-effort=high
-
 die() { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
 
+. "$(dirname "$0")/codex_model.sh" || die 'cannot load codex_model.sh'
 [ $# -eq 1 ] || { echo 'usage: scripts/codex_exec.sh <prompt-file>' >&2; exit 2; }
 prompt_file=$1
 [ -s "$prompt_file" ] || die "prompt file missing or empty: $prompt_file"
@@ -19,7 +18,7 @@ repo=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repos
 cd "$repo" || die "cannot cd to $repo"
 
 out=$(mktemp -d "${TMPDIR:-/tmp}/codex-exec.XXXXXX") || die 'mktemp failed'
-codex exec -m "$model" -c "model_reasoning_effort=$effort" --sandbox read-only \
+codex exec -m "$CODEX_MODEL" -c "model_reasoning_effort=$CODEX_EFFORT" --sandbox read-only \
   -o "$out/response.md" - < "$prompt_file" > "$out/session.log" 2>&1
 rc=$?
 [ -f "$out/response.md" ] && cat "$out/response.md"

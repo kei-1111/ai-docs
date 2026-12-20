@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Delegation harness for the codex-implementer agent
 # (ai-docs/shared/agents/codex-implementer.md). Snapshots the working
-# tree, streams the director's brief to `codex exec` (model pinned below), optionally
+# tree, streams the director's brief to `codex exec` (model pinned in
+# codex_model.sh), optionally
 # verifies the result and feeds failures back into the same Codex session, then
 # prints a delta report so the caller can attribute exactly what Codex changed.
 #
@@ -48,6 +49,7 @@ case "$max_rounds" in
   ''|*[!0-9]*) die "-r must be a non-negative integer: $max_rounds" ;;
 esac
 command -v codex >/dev/null 2>&1 || die 'codex CLI not found on PATH'
+. "$(dirname "$0")/codex_model.sh" || die 'cannot load codex_model.sh'
 repo=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repository'
 cd "$repo" || die "cannot cd to $repo"
 
@@ -122,7 +124,7 @@ if [ -n "$sid" ]; then
     tee "$snap/codex-round-0.log"
 else
   { cat "$brief"; printf '\n%s\n' "$trailer"; } |
-    codex exec -m gpt-6.3-astra -c model_reasoning_effort=high --sandbox workspace-write - 2>&1 |
+    codex exec -m "$CODEX_MODEL" -c "model_reasoning_effort=$CODEX_EFFORT" --sandbox workspace-write - 2>&1 |
     tee "$snap/codex-round-0.log"
 fi
 rc=$?

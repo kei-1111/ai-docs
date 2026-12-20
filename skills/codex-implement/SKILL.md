@@ -1,13 +1,13 @@
 ---
 name: codex-implement
-description: Direct an implementation as Claude (plan, brief, review, validate) while the Codex CLI — GPT, model pinned in scripts/codex_implement.sh — executes it. Use when the user asks to have Codex or GPT implement something, delegate or offload the implementation, "GPTに実装させて", "Codexに実装して", "実装を任せて", or wants the director/implementer split between the two models for a change with a clear plan.
+description: Direct an implementation as Claude (plan, brief, review, validate) while the Codex CLI — GPT, model pinned in scripts/codex_model.sh — executes it. Use when the user asks to have Codex or GPT implement something, delegate or offload the implementation, "GPTに実装させて", "Codexに実装して", "実装を任せて", or wants the director/implementer split between the two models for a change with a clear plan.
 ---
 
 # Implement by Codex
 
 ## Task overview
 
-Split one implementation between the two models: Claude stays the director — scoping, planning, briefing, reviewing, validating — while Codex (the model pinned in `scripts/codex_implement.sh`, via the `codex-implementer` subagent) does the code editing. The result is a validated working-tree change; committing and the PR are separate steps (`create-commit` / `create-pr`).
+Split one implementation between the two models: Claude stays the director — scoping, planning, briefing, reviewing, validating — while Codex (the model pinned in `scripts/codex_model.sh`, via the `codex-implementer` subagent) does the code editing. The result is a validated working-tree change; committing and the PR are separate steps (`create-commit` / `create-pr`).
 
 ## When to delegate — and when not
 
