@@ -22,14 +22,15 @@ to the user directly.
    Anywhere else, hand the Issue to its own Orca-managed worktree instead of implementing
    in place — `orca worktree create --repo path:<repo-root> --name '<type>/#<N>' --issue <N>
    --no-parent --agent claude --prompt "/ship-issue <N>" --json`. Capture the worktree
-   `path` and `agentTerminalHandle` from the create response itself — do not re-derive them
+   `path` (`result.worktree.path`) and the agent's terminal handle
+   (`result.launch.outcome.handle`) from the create response itself — do not re-derive them
    afterwards via `worktree list` / `terminal list`. The CLI has no branch flag and creates
    the branch under the sanitized name, so immediately rename it to the canonical form:
    `git -C <worktree-path> branch -m '<type>/#<N>'`. Then confirm delivery:
    the initial `--prompt` can be lost when it lands before the TUI is ready, so wait with
-   `orca terminal wait --terminal <agentTerminalHandle> --for tui-idle --timeout-ms 60000`;
+   `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000`;
    a timeout while the agent is already busy on the task is the normal case — re-send via
-   `orca terminal send --terminal <agentTerminalHandle> --text "/ship-issue <N>" --enter`
+   `orca terminal send --terminal <handle> --text "/ship-issue <N>" --enter`
    only when the agent sits at an idle input without the task. Report the
    created worktree and agent handle, and end — the dispatched agent runs this same skill
    inside the worktree, and progress is monitored in the Orca app.
