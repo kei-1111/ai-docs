@@ -51,4 +51,5 @@ verification result and which lane raised them, any missing lane, plus 推奨ア
 |---|---|
 | PR number / URL | Review that PR (checked out first, for the Gemini lane) |
 | Free-form focus (e.g. "パフォーマンス観点で") | Add as a review focus to every lane |
+| Source directory outside the workspace | Pass to the Gemini lane with `-d` (`gemini-review` step 2) |
 | (none) | Review uncommitted changes, else current branch vs origin/main |

@@ -30,6 +30,7 @@ skills/<name>/SKILL.md    workflow skills (Agent Skills format)
 agents/<name>.md          Claude Code subagents (native subagent files)
 rules/*.md                project-agnostic rule cores (working-agreement, git-workflow)
 scripts/*.sh              helper scripts the skills and agents invoke
+tests/*.sh                script tests, run by CI (not linked into consumers)
 install.sh                lays the consumer-side symlinks (--claude / --codex)
 ```
 
@@ -96,3 +97,4 @@ error instead.
 `scripts/check_structure.sh` (run by CI on every push and PR) verifies the structural
 invariants — skill and agent frontmatter, resolvable internal symlinks, and executable
 scripts.
+`tests/gemini_harness_test.sh`, also run by CI, drives the Gemini harness against a stub `agy`.

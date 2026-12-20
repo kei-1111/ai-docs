@@ -29,7 +29,7 @@ for core in rules/git-workflow.md rules/working-agreement.md; do
   [ -f "$core" ] || err "missing rule core: $core"
 done
 
-for sc in scripts/*.sh install.sh; do
+for sc in scripts/*.sh tests/*.sh install.sh; do
   [ -x "$sc" ] || err "$sc is not executable"
 done
 

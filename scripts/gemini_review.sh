@@ -3,7 +3,7 @@
 # writes its diff and the applicable rule list to a context directory (Gemini
 # cannot run git), and runs the review through scripts/gemini_exec.sh.
 # Verifying the findings stays with the caller.
-# Usage: scripts/gemini_review.sh [-p <PR-number>] [-f <focus>] [--dry-run]
+# Usage: scripts/gemini_review.sh [-p <PR-number>] [-f <focus>] [-d <readable-dir>]... [--dry-run]
 set -u -o pipefail
 
 die() { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
@@ -12,10 +12,12 @@ repo=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repos
 cd "$repo" || die "cannot cd to $repo"
 
 pr='' focus='' dry_run=0
+extra_dirs=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -p) shift; pr=${1:-}; [ -n "$pr" ] || die '-p needs a PR number' ;;
     -f) shift; focus=${1:-}; [ -n "$focus" ] || die '-f needs focus text' ;;
+    -d) shift; d=$(cd "${1:-}" 2>/dev/null && pwd) || die '-d needs an existing directory'; extra_dirs+=("$d") ;;
     --dry-run) dry_run=1 ;;
     *) die "unknown argument: $1" ;;
   esac
@@ -81,4 +83,4 @@ if [ "$dry_run" -eq 1 ]; then
 fi
 
 echo "context: $ctx"
-exec ./scripts/gemini_exec.sh "$ctx/prompt.txt" "$ctx"
+exec ./scripts/gemini_exec.sh "$ctx/prompt.txt" "$ctx" ${extra_dirs[@]+"${extra_dirs[@]}"}

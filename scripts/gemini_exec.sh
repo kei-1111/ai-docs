@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Read-only Gemini runner shared by the gemini_* harnesses and second-opinion:
 # runs the Antigravity CLI (`agy`) headless in plan mode, which reads files but
-# cannot write or run commands, from the repository root. A tool call plan mode
-# denies ends the run with empty stdout and exit status 0, so output without
-# any non-blank character is a failure.
+# cannot write or run commands, from the repository root.
+# Headless agy soft-denies any read outside the readable roots (the workspace
+# and each extra dir) and ends the turn there, with exit status 0 and stdout
+# holding at most a preamble. Only agy's log records the denial, so every
+# attempt logs to its own file: an attempt with a soft-deny is never accepted,
+# and the same conversation is resumed with a reminder to stay in the roots.
 # Usage: scripts/gemini_exec.sh <prompt-file> [<extra-readable-dir>...]
 set -u -o pipefail
 
 model=gemini-4-neon-high
+max_attempts=3
 
 die() { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
 
@@ -18,19 +22,39 @@ command -v agy >/dev/null 2>&1 || die 'agy (Antigravity CLI) not found on PATH'
 repo=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repository'
 cd "$repo" || die "cannot cd to $repo"
 
-add_dirs=()
-for d in "$@"; do add_dirs+=(--add-dir "$d"); done
+add_dirs=() roots=$repo
+for d in "$@"; do add_dirs+=(--add-dir "$d"); roots="$roots, $d"; done
 
 out=$(mktemp -d "${TMPDIR:-/tmp}/gemini-exec.XXXXXX") || die 'mktemp failed'
-prompt="Do not run commands, edit files, or request any tool other than reading files — a denied tool call ends your turn with no output.
+msg="Do not run commands, edit files, or request any tool other than reading files. Read only files under these roots: $roots. A read anywhere else (including .git) is denied and ends your turn with no answer. A package or module name is not a file path: locate sources under the roots.
 
 $(cat "$prompt_file")"
-agy -p "$prompt" --model "$model" --mode plan --sandbox ${add_dirs[@]+"${add_dirs[@]}"} \
-  --print-timeout 1200s < /dev/null > "$out/response.md" 2> "$out/agy.err"
-rc=$?
-cat "$out/response.md"
+resume=()
+attempt=0
+while :; do
+  attempt=$((attempt + 1))
+  log="$out/cli-$attempt.log" response="$out/response-$attempt.md" err="$out/agy-$attempt.err"
+  agy -p "$msg" --model "$model" --mode plan --sandbox ${add_dirs[@]+"${add_dirs[@]}"} \
+    ${resume[@]+"${resume[@]}"} --log-file "$log" --print-timeout 1200s \
+    < /dev/null > "$response" 2> "$err"
+  rc=$?
+  if ! grep -q 'Print mode: ' "$log" 2>/dev/null; then
+    [ "$rc" -eq 0 ] || die "agy failed with status $rc (stderr: $err): $(tail -1 "$err")"
+    die "agy wrote no 'Print mode: ' line to $log — its log format changed, so a denied tool call cannot be detected; update scripts/gemini_exec.sh (stderr: $err)"
+  fi
+  grep -q 'Print mode: soft-denying' "$log" || break
+  [ "$attempt" -lt "$max_attempts" ] ||
+    die "agy denied a tool call on all $max_attempts attempts; no answer is accepted (log: $out): $(grep -m1 'Print mode: soft-denying' "$log")"
+  id=$(grep -m1 -oE 'Print mode: conversation=[0-9a-f-]+' "$log" | cut -d= -f2)
+  [ -n "$id" ] ||
+    die "agy denied a tool call but $log has no 'Print mode: conversation=' line — its log format changed, so the run cannot be resumed; update scripts/gemini_exec.sh"
+  resume=(--conversation "$id")
+  msg="Your last tool call was denied: it was outside the readable roots ($roots). Do not retry it or read anything outside them. Continue from where you stopped and give your complete final answer."
+done
+
+cat "$response"
 echo
-echo "gemini log: $out"
-[ "$rc" -eq 0 ] || die "agy failed with status $rc (stderr: $out/agy.err)"
-grep -q '[^[:space:]]' "$out/response.md" ||
-  die "agy produced no output (stderr: $out/agy.err): $(tail -1 "$out/agy.err")"
+echo "gemini log: $out (attempts: $attempt)"
+[ "$rc" -eq 0 ] || die "agy failed with status $rc (stderr: $err)"
+grep -q '[^[:space:]]' "$response" ||
+  die "agy produced no output (stderr: $err): $(tail -1 "$err")"

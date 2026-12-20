@@ -28,6 +28,9 @@ self-contained prompt file, shared by both models:
 Name files by path; both models read the workspace themselves, so do not paste large file
 contents. Gemini cannot run commands: anything it needs from git (a diff, a log) goes into a
 file — in a temp directory passed as an extra readable directory — not a command to run.
+Gemini reads only the workspace and the extra readable directories: any other path it needs
+(extracted library sources, a scratch copy) is passed as an extra readable directory, never
+named only in the prompt.
 
 ### 2. Ask both in parallel
 
@@ -35,7 +38,7 @@ Run both in the background at once; both runners are read-only and pin their mod
 
 ```bash
 scripts/codex_exec.sh <prompt-file>
-scripts/gemini_exec.sh <prompt-file> [<extra-readable-dir>]
+scripts/gemini_exec.sh <prompt-file> [<extra-readable-dir>...]
 ```
 
 A model that fails (CLI missing, quota exhausted, empty output) is reported as unavailable,
