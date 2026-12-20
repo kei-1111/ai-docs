@@ -15,7 +15,9 @@
 #
 # On a name collision with an existing real file the script stops at that link;
 # move the file aside and re-run — link() is idempotent, so completed links are
-# recreated harmlessly.
+# recreated harmlessly. In the directories a flag manages, a symlink into the
+# shared directory that this run did not lay is removed: it names something the
+# shared side no longer has, or no longer offers to that product.
 set -u
 
 CODEX_SKILLS='tdd'
@@ -58,7 +60,23 @@ link() { # link <link-path> <target-dir-relative-to-repo-root>
     ln -s "$rel" "$link_path"
   fi
   printf 'linked %s -> %s\n' "$link_path" "$rel"
+  laid="$laid
+$link_path"
 }
+
+prune() { # prune <managed-dir>...
+  for dir in "$@"; do
+    [ -d "$dir" ] || continue
+    for l in "$dir"/*; do
+      [ -L "$l" ] || continue
+      case "$(readlink "$l")" in *"$shared_dir/"*) ;; *) continue ;; esac
+      printf '%s\n' "$laid" | grep -qxF -- "$l" && continue
+      rm "$l" && printf 'removed stale %s\n' "$l"
+    done
+  done
+}
+
+laid=''
 
 for skill_dir in "$shared_dir"/skills/*/; do
   name=$(basename "$skill_dir")
@@ -82,5 +100,8 @@ if [ -n "$do_claude" ]; then
     link "scripts/$(basename "$sc")" "$shared_dir/scripts/$(basename "$sc")"
   done
 fi
+
+[ -n "$do_claude" ] && prune .claude/skills .claude/agents .claude/rules scripts
+[ -n "$do_codex" ] && prune .codex/skills
 
 printf '\nDone. Remaining manual steps: the fixed-name files (project-validation.md, doc-surfaces.md, AGENTS.md) — see %s/README.md\n' "$shared_dir"

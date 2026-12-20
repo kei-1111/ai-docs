@@ -59,8 +59,10 @@ consuming repository provides:
 - `ai-docs/project/doc-surfaces.md` — the document-surface inventory read by `update-docs`
   (fixed name, always defined; kept outside `.claude/rules/` so it is not loaded into every
   session)
-- `AGENTS.md` — the one instruction file for every executor (Codex and Gemini both auto-load it; no `GEMINI.md`), carrying what an executor run needs beyond its brief: the project overview and pointers to
-  `.claude/rules/*.md`; orchestration (Issues, PRs, dispatch, review loops) stays out of it
+- `AGENTS.md` — the one instruction file for every executor (Codex and Gemini both auto-load
+  it; no `GEMINI.md`), carrying what an executor run needs beyond its brief: the project
+  overview and pointers to `.claude/rules/*.md`; orchestration (Issues, PRs, dispatch, review
+  loops) stays out of it
 - Project rule overlays (`*.project.md`) for seams of the rule cores — commit scopes,
   test-suite mapping, hooks, project invariants
 - Conditional references ("when the project defines one") — e.g. a TDD rule
@@ -79,10 +81,10 @@ execution is monitored in the Orca app.
 The canonical copy lives here — never edit the files through a consumer's symlinks without
 pushing from the submodule. The flow is: commit and push in this repository (directly or via
 the submodule checkout), then in each consumer run `git submodule update --remote ai-docs/shared`
-and commit the pin bump. When the update adds or removes skills, agents, rules, or scripts, also re-run
-`ai-docs/shared/install.sh --claude [--codex]` — links are idempotent, and removed entries
-otherwise linger as dangling symlinks. Consumers pin a commit, so an upstream change never
-applies silently.
+and commit the pin bump. When the update adds or removes skills, agents, rules, or scripts,
+also re-run `ai-docs/shared/install.sh --claude [--codex]`: it lays the new links and removes
+the ones into the shared directory that no longer apply. Consumers pin a commit, so an upstream
+change never applies silently.
 
 Prerequisites: the `codex` CLI installed and authenticated, for the `codex-*` skills, the
 `codex-implementer` agent, and `second-opinion`; the Antigravity CLI `agy` on `PATH` and signed

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Lists the .claude/rules/*.md that apply to the given repo-relative file paths:
 # always-loaded rules (no paths: frontmatter) plus every rule whose paths: glob
-# matches an argument. Feeds the codex-implement brief and codex-review prompt
-# so rule transfer is mechanical, not recalled.
+# matches an argument. Feeds every brief, review prompt, and agent that must
+# apply the rules, so rule transfer is mechanical, not recalled.
 set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
