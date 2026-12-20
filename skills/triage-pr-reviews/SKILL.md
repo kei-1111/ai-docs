@@ -55,8 +55,8 @@ call — a design choice, or a scope the comment leaves open — is marked as su
 
 ### 5. Apply the fixes
 
-Implement every clear-cut "fix" (a verified bug, rule violation, or typo) through the product's
-implementation lane, validate per `.claude/rules/project-validation.md`, and commit per logical
+Implement every clear-cut "fix" (a verified bug, rule violation, or typo) through the
+implementation lane (`.claude/rules/working-agreement.md` — Roles), validate per `.claude/rules/project-validation.md`, and commit per logical
 unit. Judgment-call fixes wait for the user's answer, then follow the same path. Filing the
 "separate issue" candidates and replying to review threads are separate asks — never do either
 unprompted. Finish by reporting the commits created and any deviation from the classification.

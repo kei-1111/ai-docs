@@ -1,6 +1,8 @@
 ---
 name: code-reviewer
-description: Performs a plain code review of a diff — correctness, bugs, unhandled edge cases, and readability — and reports verified findings with severity. Read-only. Use alongside rules-reviewer when a change needs a general review; specify which diff (defaults to the working tree).
+description: Plain code review of a diff — correctness, bugs, unhandled edge cases, readability — with verified findings and severity. Read-only. Part of the independent review lane alongside rules-reviewer; use after writing or modifying code, before a commit or PR. Specify which diff to review (defaults to the working tree).
+model: sonnet
+tools: Read, Grep, Glob, Bash
 ---
 
 # code-reviewer

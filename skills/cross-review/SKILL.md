@@ -7,7 +7,7 @@ description: Run Claude's own review and an independent Codex review over the sa
 
 ## Task overview
 
-Review the same change through two independent lanes — the product's independent review lane and a
+Review the same change through two independent lanes — the independent review lane and a
 Codex review — and reconcile the verified findings into one report. Keep the lanes independent: never
 feed one lane's findings into the other's prompt. This skill never edits code.
 
@@ -21,7 +21,7 @@ may be stale). State the chosen target in the report.
 
 ### 2. Claude lane
 
-Run the product's independent review lane over the target diff — the model-routing rule maps it.
+Run the independent review lane (`.claude/rules/working-agreement.md` — Roles) over the target diff.
 
 ### 3. Codex lane
 

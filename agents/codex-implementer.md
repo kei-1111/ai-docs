@@ -1,6 +1,8 @@
 ---
 name: codex-implementer
-description: Delegation contract for executing a planned code change through the OpenAI Codex CLI (model pinned in scripts/codex_implement.sh). Takes a self-contained implementation brief, runs it via the scripts/codex_implement.sh harness, and reports the resulting working-tree changes. Not for planning or reviewing, and never implements by itself.
+description: Delegates a planned code change to the OpenAI Codex CLI (model pinned in scripts/codex_implement.sh) and reports the resulting working-tree diff. The default implementation lane once a plan is settled (working agreement — Roles). Provide the path to a self-contained implementation brief file (goal, target files, approach, constraints), the narrowest verification command when one applies, and the Codex session id for delta rounds. Not for planning or reviewing, and never implements by itself.
+model: sonnet
+tools: Bash, Read, Grep, Glob
 ---
 
 # codex-implementer

@@ -48,7 +48,7 @@ written beneath them.
    the autonomous flow: invoke `ship-issue <N>`, whose Dispatch step moves the work into its
    own dispatched worktree — never the current checkout's branch. When the request that led
    here settled the issue but not the implementation, put that hand-off as a single pick-one
-   question (Claude Code: `AskUserQuestion`) instead of prose, so it costs one click to answer
+   question (`AskUserQuestion`) instead of prose, so it costs one click to answer
    — never ask again once the user has already asked for the implementation. Stop with the
    report instead when the user asked to only record the issue (記録だけ / "file it for
    later") or for backlog or checklist batches

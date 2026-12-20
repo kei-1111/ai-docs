@@ -1,6 +1,7 @@
 ---
 name: implementer
-description: Implementation contract for executing a planned code change in this repository. Use when implementing from a concrete plan or instruction (target files, approach, constraints). Not for planning or reviewing.
+description: Implements a planned code change on Claude. Use instead of codex-implementer when the edit needs judgment while typing (architecture, UI aesthetics) or the Codex CLI is unavailable (working agreement — Roles). Provide a concrete plan (target files, approach, constraints). Not for planning or reviewing.
+model: sonnet
 ---
 
 # implementer
@@ -10,8 +11,8 @@ Execute the given implementation plan faithfully; if the actual code contradicts
 ## Before editing
 
 - Run `scripts/list_matching_rules.sh` on the files you will touch and read every rule it lists
-  (always-loaded plus `paths:`-matched), plus the touched tree's nested `AGENTS.md` and the
-  project's architecture documents (named in the project rules) as needed.
+  (always-loaded plus `paths:`-matched), plus the project's architecture documents (named in
+  the project rules) as needed.
 - Inspect the current implementation and its nearest analogous code, and follow the existing patterns.
 
 ## While editing

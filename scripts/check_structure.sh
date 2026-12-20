@@ -7,18 +7,23 @@ err() { printf 'ERROR: %s\n' "$1" >&2; fail=1; }
 
 cd "$(dirname "$0")/.." || { echo 'cannot cd to repo root' >&2; exit 1; }
 
-for kind in skills agents; do
-  [ -d "$kind" ] || { err "missing directory: $kind"; continue; }
-  for dir in "$kind"/*/; do
-    name=$(basename "$dir")
-    md="$dir/SKILL.md"
-    [ -f "$md" ] || { err "$kind/$name lacks SKILL.md"; continue; }
-    head -1 "$md" | grep -qx -- '---' || err "$md lacks frontmatter"
-    grep -q '^name: ' "$md" || err "$md frontmatter lacks name:"
-    grep -q '^description: ' "$md" || err "$md frontmatter lacks description:"
-    grep -q "^name: $name$" "$md" || err "$md frontmatter name does not match directory $name"
-  done
+check_frontmatter() { # check_frontmatter <file> <expected-name>
+  head -1 "$1" | grep -qx -- '---' || err "$1 lacks frontmatter"
+  grep -q '^description: ' "$1" || err "$1 frontmatter lacks description:"
+  grep -q "^name: $2$" "$1" || err "$1 frontmatter name is not $2"
+}
+
+for dir in skills/*/; do
+  name=$(basename "$dir")
+  [ -f "$dir/SKILL.md" ] || { err "skills/$name lacks SKILL.md"; continue; }
+  check_frontmatter "$dir/SKILL.md" "$name"
 done
+
+for md in agents/*.md; do
+  [ -f "$md" ] || { err 'agents/ holds no <name>.md'; continue; }
+  check_frontmatter "$md" "$(basename "$md" .md)"
+done
+[ -z "$(find agents -mindepth 1 -type d)" ] || err 'agents/ holds a directory; each agent is a single <name>.md'
 
 for core in rules/git-workflow.md rules/working-agreement.md; do
   [ -f "$core" ] || err "missing rule core: $core"

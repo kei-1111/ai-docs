@@ -1,16 +1,28 @@
 # ai-docs
 
-Shared AI-agent tooling for kei-1111's repositories: workflow skills, agent contracts, rule
-cores, and helper scripts consumed by both Claude Code and the Codex CLI. "Shared" here means
-**cross-repository** — one canonical source consumed by every project via git submodule (a
-consuming repository may also use the word shared for in-repo module sharing; the two are
-unrelated).
+Shared AI-agent tooling for kei-1111's repositories: workflow skills, subagents, rule cores, and
+helper scripts. "Shared" here means **cross-repository** — one canonical source consumed by
+every project via git submodule (a consuming repository may also use the word shared for in-repo
+module sharing; the two are unrelated).
+
+## Roles
+
+Claude Code is the orchestrator and the only entry point: it talks to the user, plans, decides,
+reviews, and reports, and the skills, subagents, and rules here are written from its side. The
+Codex CLI is an executor that Claude invokes through the `codex_*` harnesses — implementation, cross-model
+review, second opinions. The lane table is canonical in `rules/working-agreement.md` — Roles.
+
+| Surface | Read by |
+|---|---|
+| `skills/`, `agents/`, `rules/` | Claude Code |
+| `scripts/codex_*.sh` | Claude Code, which runs them to invoke Codex |
+| The consumer's `AGENTS.md` and `.codex/skills/` | Codex, auto-loaded when a harness invokes it |
 
 ## Layout
 
 ```
 skills/<name>/SKILL.md    workflow skills (Agent Skills format)
-agents/<name>/SKILL.md    subagent contracts (consumed via thin per-product wrappers)
+agents/<name>.md          Claude Code subagents (native subagent files)
 rules/*.md                project-agnostic rule cores (working-agreement, git-workflow)
 scripts/*.sh              helper scripts the skills and agents invoke
 install.sh                lays the consumer-side symlinks (--claude / --codex)
@@ -26,12 +38,12 @@ git add -A && git commit
 
 Cloning a consumer then needs `git clone --recurse-submodules` (or `git submodule update --init`).
 
-`install.sh` creates per-skill symlinks (`.claude/skills/<name>` for every skill;
-`.codex/skills/<name>` only for the skills Codex uses while implementing — Codex is reached as
-an implementer and reviewer, so flow-orchestrating skills stay Claude-side), rule-core symlinks
-(`.claude/rules/git-workflow.md`, `.claude/rules/working-agreement.md`), and script symlinks
-(`scripts/*.sh`). Project-specific assets live outside the submodule, canonically at
-`ai-docs/project/` in the consumer, with their own symlinks alongside the shared ones.
+`install.sh --claude` creates per-skill symlinks (`.claude/skills/<name>`), per-agent symlinks
+(`.claude/agents/<name>.md`), rule-core symlinks (`.claude/rules/git-workflow.md`,
+`.claude/rules/working-agreement.md`), and script symlinks (`scripts/*.sh`). `--codex` links
+`.codex/skills/<name>` only for the skills Codex follows while executing a brief. Project-specific
+assets live outside the submodule, canonically at `ai-docs/project/` in the consumer, with their
+own symlinks alongside the shared ones.
 
 ## Consumer contract
 
@@ -43,13 +55,12 @@ consuming repository provides:
 - `ai-docs/project/doc-surfaces.md` — the document-surface inventory read by `update-docs`
   (fixed name, always defined; kept outside `.claude/rules/` so it is not loaded into every
   session)
+- `AGENTS.md` — what a Codex run needs beyond its brief: the project overview and pointers to
+  `.claude/rules/*.md`; orchestration (Issues, PRs, dispatch, review loops) stays out of it
 - Project rule overlays (`*.project.md`) for seams of the rule cores — commit scopes,
   test-suite mapping, hooks, project invariants
 - Conditional references ("when the project defines one") — e.g. a TDD rule
   (`.claude/rules/tdd.md`), architecture documents, or a project `verify-app`-style skill
-- Agent wrappers: `.claude/agents/<name>.md` (frontmatter + "read the canonical and follow
-  it") and `.codex/agents/<snake_name>.toml`, pointing at
-  `ai-docs/shared/agents/<name>/SKILL.md`
 
 A shared document must not name any other project-specific file, module, or convention.
 
@@ -64,7 +75,7 @@ execution is monitored in the Orca app.
 The canonical copy lives here — never edit the files through a consumer's symlinks without
 pushing from the submodule. The flow is: commit and push in this repository (directly or via
 the submodule checkout), then in each consumer run `git submodule update --remote ai-docs/shared`
-and commit the pin bump. When the update adds or removes skills, rules, or scripts, also re-run
+and commit the pin bump. When the update adds or removes skills, agents, rules, or scripts, also re-run
 `ai-docs/shared/install.sh --claude [--codex]` — links are idempotent, and removed entries
 otherwise linger as dangling symlinks. Consumers pin a commit, so an upstream change never
 applies silently.
@@ -74,5 +85,5 @@ installed and authenticated. A missing CLI fails fast via an explicit preflight 
 missing or expired authentication surfaces as a normal runtime error instead.
 
 `scripts/check_structure.sh` (run by CI on every push and PR) verifies the structural
-invariants — SKILL.md presence and frontmatter, resolvable internal symlinks, and executable
+invariants — skill and agent frontmatter, resolvable internal symlinks, and executable
 scripts.

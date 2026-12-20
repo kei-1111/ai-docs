@@ -47,6 +47,6 @@ red persists the production code is what changes — never edit the test to forc
 ## Model routing
 
 Test authoring and the red/green judgment (why a test fails, whether green is genuine) stay with
-the directing agent. Where the product has a delegated implementation lane (Claude Code: `CLAUDE.md` — Working
-Principles, model routing), the Green step may be delegated with the failing test as the contract —
+the directing agent. When the Codex implementation lane applies (`.claude/rules/working-agreement.md` —
+Roles), the Green step may be delegated with the failing test as the contract —
 the delegate makes the test pass and never edits it.

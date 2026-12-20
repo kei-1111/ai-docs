@@ -56,9 +56,8 @@ to the user directly.
      own header contract. Before sharing it, hand the rendered file — and nothing else — to
      one subagent carrying none of this session's context, told to read only that file and
      report what it could not follow, which claims it had to take on faith, and which
-     statements contradict each other when combined. Fix what it names, then share (Claude
-     Code: publish it as an Artifact; a product without artifact publishing writes the HTML
-     file and reports its path). The template's rules are what the writer aims at; someone
+     statements contradict each other when combined. Fix what it names, then publish it as an
+     Artifact. The template's rules are what the writer aims at; someone
      with no memory of writing the page is the only check on whether they were hit, and the
      only reader who can catch two rule-abiding sentences that cannot both be true
    - Attach: a one-line `gh pr comment` on the PR from step 4 with exactly this text:
@@ -68,8 +67,7 @@ to the user directly.
      session
 
 6. **Watch** — the step-5 report never waits for CI: deliver it as soon as the push is up, then
-   keep tracking the PR in the background (Claude Code: scheduled wakeups; a product without
-   scheduling checks at each next opportunity) until every check is green and the branch is
+   keep tracking the PR in the background with scheduled wakeups until every check is green and the branch is
    conflict-free, reporting follow-up results as they land. This watch covers CI and conflicts
    only; PR review comments always enter through `triage-pr-reviews`:
    - CI failure: check it first. A known infra flake (per the project CI rule, when one

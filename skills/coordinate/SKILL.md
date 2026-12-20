@@ -46,9 +46,9 @@ of change it named.
    | Wait for it to go idle | `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms <ms>` |
    | Remove the worktree after the merge | `orca worktree rm --worktree "path:<worktree-path>" --delete-branch` |
 
-   After a send, read the terminal back to confirm the message arrived. Where the product
-   offers direct session-to-session messaging, an agent's own message carries its reply
-   address — answer there, and fall back to the terminal otherwise. Before dispatching, check
+   After a send, read the terminal back to confirm the message arrived. An agent that writes
+   through session-to-session messaging (`SendMessage`) carries its reply address in the
+   message — answer there, and fall back to the terminal otherwise. Before dispatching, check
    that the new Issue does not edit the same files as a worktree still in flight; when it
    does, order the two or tell both agents which one merges `main` second.
 3. **Brief the agent** — right after the dispatch, send the worktree agent what the Issue does

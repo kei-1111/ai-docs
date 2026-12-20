@@ -26,21 +26,17 @@ created by `ship-issue`'s dispatch step.
    editing, then present the plan and continue straight from it, still asking where the Issue
    leaves something genuinely unsettled: a short prose summary for Small/Medium;
    for a Large change, an HTML page rendered from
-   `references/plan-template.html` per that template's own header contract (Claude Code:
-   publish it as an Artifact; a product without artifact publishing writes the HTML file and
-   reports its path)
-5. **Implement** — delegate execution to the product's default implementation lane with the
-   concrete plan (contract: `ai-docs/shared/agents/implementer/SKILL.md`; when the project's `CLAUDE.md`
-   defines model routing — e.g. a delegated Codex lane — follow it, judgment-heavy
-   edits staying on `implementer`), then review the diff yourself;
-   a Small change may instead be edited directly without delegation. When the change adds or
+   `references/plan-template.html` per that template's own header contract, published as an
+   Artifact
+5. **Implement** — delegate execution to the implementation lane the plan calls for
+   (`.claude/rules/working-agreement.md` — Roles) with the concrete plan, then review the diff
+   yourself; a Small change may instead be edited directly without delegation. When the change adds or
    modifies logic in a testable layer, run this step through the `tdd` skill's red-green-refactor
    workflow instead of implementing first and testing after
 6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`
 7. **Review** — the same loop at every change size, ending only when a round produces zero
-   actionable findings. Every round runs the independent review lane and, where the product has
-   one, the cross-model reviewer in parallel on the same diff, with the lanes kept independent.
-   A change implemented through the Codex lane gets its cross-model check from the Claude lane.
+   actionable findings. Every round runs the independent review lane and the cross-model review
+   in parallel on the same diff (`.claude/rules/working-agreement.md` — Roles).
    Per round: fix verified findings and re-validate,
    record rejected ones with their verification result, and put judgment calls to the user.
    When findings stop converging across rounds, stop and consult instead of looping further

@@ -5,14 +5,13 @@
 #   ai-docs/shared/install.sh --claude --codex
 #
 # Flags (at least one required):
-#   --claude  link .claude/skills/<name>, .claude/rules/<core>.md, scripts/<sc>.sh
+#   --claude  link .claude/skills/<name>, .claude/agents/<name>.md,
+#             .claude/rules/<core>.md, scripts/<sc>.sh
 #   --codex   link .codex/skills/<name> for the skills Codex uses while implementing
 #
-# After installing, the consumer still provides by hand:
-#   - the fixed-name files .claude/rules/project-validation.md and
-#     ai-docs/project/doc-surfaces.md (see README.md — Consumer contract)
-#   - agent wrappers (.claude/agents/*.md / .codex/agents/*.toml) pointing at
-#     <shared>/agents/<name>/SKILL.md
+# After installing, the consumer still provides by hand the fixed-name files
+# .claude/rules/project-validation.md, ai-docs/project/doc-surfaces.md and
+# AGENTS.md (see README.md — Consumer contract).
 #
 # On a name collision with an existing real file the script stops at that link;
 # move the file aside and re-run — link() is idempotent, so completed links are
@@ -72,6 +71,9 @@ for skill_dir in "$shared_dir"/skills/*/; do
 done
 
 if [ -n "$do_claude" ]; then
+  for agent in "$shared_dir"/agents/*.md; do
+    link ".claude/agents/$(basename "$agent")" "$shared_dir/agents/$(basename "$agent")"
+  done
   for rule in "$shared_dir"/rules/*.md; do
     link ".claude/rules/$(basename "$rule")" "$shared_dir/rules/$(basename "$rule")"
   done
@@ -81,4 +83,4 @@ if [ -n "$do_claude" ]; then
   done
 fi
 
-printf '\nDone. Remaining manual steps: the fixed-name files (project-validation.md, doc-surfaces.md) and agent wrappers — see %s/README.md\n' "$shared_dir"
+printf '\nDone. Remaining manual steps: the fixed-name files (project-validation.md, doc-surfaces.md, AGENTS.md) — see %s/README.md\n' "$shared_dir"

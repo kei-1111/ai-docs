@@ -1,8 +1,8 @@
 # Working Agreement
 
-Canonical working rules for every coding agent in this repository. Claude Code loads this rule
-in every session; Codex reaches it through `AGENTS.md`, which summarizes and points here. When
-they drift, this file wins. Project-specific seams of this agreement live in
+Canonical working rules for this repository. Claude Code, the orchestrator, loads this rule in
+every session; Codex, invoked as an executor, reaches it through `AGENTS.md`, which points here.
+When they drift, this file wins. Project-specific seams of this agreement live in
 `.claude/rules/working-agreement.project.md`.
 
 ## Instruction Priority
@@ -10,7 +10,7 @@ they drift, this file wins. Project-specific seams of this agreement live in
 When guidance conflicts, use this order:
 
 1. The user's current request
-2. The closest applicable agent guidance (this file and the other `.claude/rules/*.md`; for Codex, the closest `AGENTS.md`)
+2. The closest applicable agent guidance (this file and the other `.claude/rules/*.md`)
 3. Current source code and build configuration
 4. The project's architecture overview documents, when present (the project rules name them)
 
@@ -18,6 +18,24 @@ Treat source code as authoritative when generated documentation, examples, or co
 have drifted. This source-over-document rule does not override applicable agent guidance in
 `.claude/rules/*.md`. Preserve the project's established structure, conventions, and validation
 approach; project-specific invariants are stated in the project rules.
+
+## Roles
+
+Claude Code orchestrates: it alone talks to the user, plans, decides, delegates, reviews, and
+reports, and the skills and rules are written from its side. Codex is an executor that Claude invokes
+through the checked-in harnesses — never an entry point.
+
+| Lane | Runs on | Entry |
+|---|---|---|
+| Implementation — the default once the plan is settled | Codex | `codex-implementer` agent (procedure: `codex-implement` skill) |
+| Implementation that needs judgment while typing (architecture, UI aesthetics), or when the Codex CLI is unavailable | Claude | `implementer` agent, or direct edits for a Small change |
+| Independent review | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
+| Cross-model review | Codex | `codex-review` skill |
+| Second opinion | Codex | `codex-ask` skill |
+
+- A Codex run starts with no memory of the session: what it needs arrives in the brief or prompt, on top of `AGENTS.md`, which Codex auto-loads.
+- A review round runs the independent review lane and the cross-model review in parallel, lanes kept independent. For a Codex-implemented change the independent review lane is the cross-model check; a Codex review of Codex-written code is a separate-session self-review — weigh it accordingly.
+- Run only one implementation lane at a time in a working tree.
 
 ## Before Editing
 
@@ -74,11 +92,10 @@ These rules govern every written output — rules, skills, documents, Issue and 
 ## Before Handing Off
 
 - Verify before asserting: check API existence and behavior against the resolved dependency version or official sources; confirm the running build actually contains the change before diagnosing from runtime observations; distinguish live data from fallbacks before declaring end-to-end success; separate observation from speculation when reporting.
-- When a skill step names the independent review lane, it maps to the `rules-reviewer` and `code-reviewer` agents run independently (Codex wrappers: `rules_reviewer` / `code_reviewer`); a cross-model reviewer exists only on Claude Code (the `codex-review` skill).
 - Run the narrowest relevant validation, expanding to broader checks for cross-module or release-impacting changes. Narrowest applies to validation commands only — review depth never scales down: the review loop runs until a round yields no actionable findings.
 
 ## Safety And Maintenance
 
 - Never expose secrets, credentials, tokens, signing material, or machine-specific configuration.
 - Do not add heavy dependencies without approval.
-- Keep `AGENTS.md` and this file updated together when agent-level instructions change.
+- `AGENTS.md` carries only what a Codex run needs beyond its brief — the project overview and pointers to these rules; orchestration (Issues, PRs, dispatch, review loops) stays out of it.
