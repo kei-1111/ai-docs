@@ -1,17 +1,17 @@
 ---
 name: codex-implement
-description: Direct an implementation as Claude (plan, brief, review, validate) while Sol — the Codex CLI's pinned model — executes it. Use when the user asks to have Codex or Sol implement something, delegate or offload the implementation, "Solに実装させて", "Codexに実装して", "実装を任せて", or wants the director/implementer split between the two models for a change with a clear plan.
+description: Direct an implementation as Claude (plan, brief, review, validate) while the Codex CLI — GPT, model pinned in scripts/codex_implement.sh — executes it. Use when the user asks to have Codex or GPT implement something, delegate or offload the implementation, "GPTに実装させて", "Codexに実装して", "実装を任せて", or wants the director/implementer split between the two models for a change with a clear plan.
 ---
 
 # Implement by Codex
 
 ## Task overview
 
-Split one implementation between the two models: Claude stays the director — scoping, planning, briefing, reviewing, validating — while Sol (the model pinned in `scripts/codex_implement.sh`, via the `codex-implementer` subagent) does the code editing. The result is a validated working-tree change; committing and the PR are separate steps (`create-commit` / `create-pr`).
+Split one implementation between the two models: Claude stays the director — scoping, planning, briefing, reviewing, validating — while Codex (the model pinned in `scripts/codex_implement.sh`, via the `codex-implementer` subagent) does the code editing. The result is a validated working-tree change; committing and the PR are separate steps (`create-commit` / `create-pr`).
 
 ## When to delegate — and when not
 
-Delegate to Sol when the plan is settled enough that the spec determines the code: mechanical edits, well-scoped features with a clear analogous pattern, repetitive multi-file changes. Keep the work on Claude (directly or via the `implementer` subagent) when correctness still needs judgment while typing — architectural choices, UI aesthetics, anything where the plan says "decide as you go". The director must already know what "correct" looks like in order to review the result; if that is not true yet, it is too early to delegate.
+Delegate to Codex when the plan is settled enough that the spec determines the code: mechanical edits, well-scoped features with a clear analogous pattern, repetitive multi-file changes. Keep the work on Claude (directly or via the `implementer` subagent) when correctness still needs judgment while typing — architectural choices, UI aesthetics, anything where the plan says "decide as you go". The director must already know what "correct" looks like in order to review the result; if that is not true yet, it is too early to delegate.
 
 ## Workflow
 
@@ -28,11 +28,11 @@ Delegate to Sol when the plan is settled enough that the spec determines the cod
    compiles the result on the host and feeds failures back into the same Codex session
    automatically. Delegate one brief at a time — parallel runs share the working tree and corrupt
    each other's change attribution.
-4. **Review as director** — read the full diff yourself against the plan and the applicable `.claude/rules/*.md`. Sol follows instructions literally: look for constraints the brief failed to state, added comments the comment policy does not admit, and drift from the analogous pattern.
+4. **Review as director** — read the full diff yourself against the plan and the applicable `.claude/rules/*.md`. Codex follows instructions literally: look for constraints the brief failed to state, added comments the comment policy does not admit, and drift from the analogous pattern.
 5. **Validate** — the harness already ran the narrow verification when one was passed; run every
    other applicable row from `.claude/rules/project-validation.md`.
 6. **Iterate or take over** — send review findings back through the subagent as a delta brief with the session id from the delta report (`-s`): the session retains the original brief and context, so state only what is wrong, in which file, and what correct looks like. If the session is no longer resumable, fall back to a self-contained brief (goal, target files, constraints, then the corrections). After two failed rounds on the same problem, stop delegating: fix it directly and note the takeover in the report.
-7. **Report** — changed files, validation results, what Sol implemented vs. what the director fixed, and any deviation from the plan with its reason.
+7. **Report** — changed files, validation results, what Codex implemented vs. what the director fixed, and any deviation from the plan with its reason.
 
 ## Notes
 

@@ -3,7 +3,7 @@
 # (ai-docs/shared/agents/codex-implementer.md). Snapshots the working
 # tree, streams the director's brief to `codex exec` (model pinned below), optionally
 # verifies the result and feeds failures back into the same Codex session, then
-# prints a delta report so the caller can attribute exactly what Sol changed.
+# prints a delta report so the caller can attribute exactly what Codex changed.
 #
 # Usage: scripts/codex_implement.sh -b <brief-file> [-v <verify-command>] [-r <max-fix-rounds>] [-s <session-id>]
 #   -b  implementation brief (initial run) or delta instruction (with -s)
@@ -71,7 +71,7 @@ esac
 # Gradle preflight before spending Codex rounds: --dry-run configures the
 # task graph (wrapper, plugins, dependency resolution) without executing, so it
 # succeeds even when the code does not compile yet — a failure here is
-# infrastructure or a mistyped task, never Sol's code. Non-Gradle verify
+# infrastructure or a mistyped task, never Codex's code. Non-Gradle verify
 # commands have no equivalent cheap preflight and skip this.
 case "$verify_cmd" in
   ./gradlew\ *)
@@ -87,7 +87,7 @@ case "$verify_cmd" in
 esac
 
 # --- Pre-delegation snapshot, kept outside the repository ---------------------
-# The post-run comparison must isolate Sol's changes even on a dirty tree,
+# The post-run comparison must isolate Codex's changes even on a dirty tree,
 # including edits inside pre-existing untracked files, so untracked contents
 # are copied in full rather than listed or hashed.
 # Submodule edits are invisible to the superproject snapshot below; refuse the
@@ -106,7 +106,7 @@ git ls-files --others --exclude-standard -z |
 
 # --- Baseline validation on a dirty tree --------------------------------------
 # If pre-existing changes already break the verify command, the fix loop would
-# push Sol into repairing code outside the brief; refuse to delegate instead.
+# push Codex into repairing code outside the brief; refuse to delegate instead.
 if [ -n "$verify_cmd" ] && [ -s "$snap/status-before.txt" ]; then
   sh -c "$verify_cmd" > "$snap/baseline-verify.log" 2>&1 ||
     die "baseline validation failed before delegating: the dirty tree already fails '$verify_cmd' (log: $snap/baseline-verify.log)"
@@ -122,7 +122,7 @@ if [ -n "$sid" ]; then
     tee "$snap/codex-round-0.log"
 else
   { cat "$brief"; printf '\n%s\n' "$trailer"; } |
-    codex exec -m gpt-5.6-sol -c model_reasoning_effort=high --sandbox workspace-write - 2>&1 |
+    codex exec -m gpt-6.3-astra -c model_reasoning_effort=high --sandbox workspace-write - 2>&1 |
     tee "$snap/codex-round-0.log"
 fi
 rc=$?
@@ -147,7 +147,7 @@ if [ -n "$verify_cmd" ]; then
       break
     fi
     rounds_used=$((rounds_used + 1))
-    # Constraints are restated because Sol may act on this message alone.
+    # Constraints are restated because Codex may act on this message alone.
     { printf '%s\n\n' "The verification command failed. Fix the cause in the same working tree. Same constraints: leave changes uncommitted, no branches or commits, do not run build or test commands, no index-updating git commands (git mv, git add, git rm) - the harness re-verifies after you finish. If the cause lies outside the brief's target files (pre-existing or unrelated code), do not modify anything - report the cause instead."
       printf -- '---- %s output (tail) ----\n' "$verify_cmd"
       tail -n 80 "$snap/verify-round-$((rounds_used - 1)).log"

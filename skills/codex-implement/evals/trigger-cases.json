@@ -4,7 +4,7 @@
     "should_trigger": true
   },
   {
-    "query": "Solに実装を任せて、Claudeはレビューして",
+    "query": "GPTに実装を任せて、Claudeはレビューして",
     "should_trigger": true
   },
   {
