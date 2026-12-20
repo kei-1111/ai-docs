@@ -10,8 +10,9 @@ module sharing; the two are unrelated).
 Claude Code is the orchestrator and the only entry point: it talks to the user, plans, decides,
 reviews, and reports, and the skills, subagents, and rules here are written from its side. GPT
 (the Codex CLI) and Gemini (the Antigravity CLI, `agy`) are executors that Claude invokes through
-the harness scripts — GPT implements, reviews, and gives second opinions; Gemini reviews
-read-only. The lane table is canonical in `rules/working-agreement.md` — Roles.
+the harness scripts — GPT implements, reviews, and gives second opinions; Gemini reviews and
+gives second opinions, read-only. The lane table is canonical in `rules/working-agreement.md` —
+Roles.
 
 | Surface | Read by |
 |---|---|
@@ -83,10 +84,11 @@ and commit the pin bump. When the update adds or removes skills, agents, rules, 
 otherwise linger as dangling symlinks. Consumers pin a commit, so an upstream change never
 applies silently.
 
-Prerequisites for the `codex-*` skills and the `codex-implementer` agent: the `codex` CLI
-installed and authenticated. For the `gemini-*` skills: the Antigravity CLI `agy` on `PATH`,
-signed in once with `agy login`. A missing CLI fails fast via an explicit preflight check; a
-missing or expired authentication surfaces as a normal runtime error instead.
+Prerequisites: the `codex` CLI installed and authenticated, for the `codex-*` skills, the
+`codex-implementer` agent, and `second-opinion`; the Antigravity CLI `agy` on `PATH` and signed
+in once with `agy login`, for `gemini-review` and `second-opinion`. A missing CLI fails fast via
+an explicit preflight check; a missing or expired authentication surfaces as a normal runtime
+error instead.
 
 `scripts/check_structure.sh` (run by CI on every push and PR) verifies the structural
 invariants — skill and agent frontmatter, resolvable internal symlinks, and executable

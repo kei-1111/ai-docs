@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
 # Review harness for the gemini-review skill: determines the review target,
-# writes its diff and the applicable rule list to a context directory, and runs
-# the Antigravity CLI (`agy`) headless in plan mode, which reads files but
-# cannot write or run commands. A tool call plan mode denies ends the run with
-# empty stdout and exit status 0, so empty output is treated as a failure.
+# writes its diff and the applicable rule list to a context directory (Gemini
+# cannot run git), and runs the review through scripts/gemini_exec.sh.
 # Verifying the findings stays with the caller.
 # Usage: scripts/gemini_review.sh [-p <PR-number>] [-f <focus>] [--dry-run]
 set -u -o pipefail
-
-model=gemini-4-neon-high
 
 die() { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
 
@@ -25,7 +21,6 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-command -v agy >/dev/null 2>&1 || die 'agy (Antigravity CLI) not found on PATH'
 
 ctx=$(mktemp -d "${TMPDIR:-/tmp}/gemini-review.XXXXXX") || die 'mktemp failed'
 
@@ -65,7 +60,7 @@ rules=$(./scripts/list_matching_rules.sh "${files[@]}") ||
   die 'rule enumeration failed (scripts/list_matching_rules.sh)'
 printf '%s\n' "$rules" > "$ctx/rules.txt"
 
-prompt="You are an independent code reviewer for the repository in your workspace. You can only read files: do not run commands, edit files, or request any other tool — a denied tool call ends your turn with no output.
+prompt="You are an independent code reviewer for the repository in your workspace.
 
 Review target: $target_desc. Its diff is in $ctx/target.diff. Read every changed file in full in the workspace — judge in context, not from hunks.
 
@@ -85,11 +80,5 @@ if [ "$dry_run" -eq 1 ]; then
   exit 0
 fi
 
-agy -p "$prompt" --model "$model" --mode plan --sandbox --add-dir "$ctx" \
-  --print-timeout 1200s < /dev/null > "$ctx/review.md" 2> "$ctx/agy.err"
-rc=$?
-cat "$ctx/review.md"
-echo
 echo "context: $ctx"
-[ "$rc" -eq 0 ] || die "agy failed with status $rc (stderr: $ctx/agy.err)"
-grep -q '[^[:space:]]' "$ctx/review.md" || die "agy produced no output (stderr: $ctx/agy.err): $(tail -1 "$ctx/agy.err")"
+exec ./scripts/gemini_exec.sh "$ctx/prompt.txt" "$ctx"

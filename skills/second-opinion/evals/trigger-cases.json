@@ -4,6 +4,10 @@
     "should_trigger": true
   },
   {
+    "query": "GPTとGeminiの意見も聞いて",
+    "should_trigger": true
+  },
+  {
     "query": "この設計、別の角度からも見てほしい",
     "should_trigger": true
   },
@@ -16,7 +20,7 @@
     "should_trigger": false
   },
   {
-    "query": "ClaudeとCodexの両方でレビューして",
+    "query": "全モデルでレビューして",
     "should_trigger": false
   },
   {

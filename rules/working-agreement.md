@@ -33,7 +33,7 @@ never entry points. Model ids are pinned in the harness scripts only.
 | Independent review | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
 | Cross-model review — conventions and test fidelity | GPT | `codex-review` skill |
 | Cross-model review — bug-hunting recall | Gemini | `gemini-review` skill |
-| Second opinion | GPT | `codex-ask` skill |
+| Second opinion | GPT and Gemini | `second-opinion` skill |
 
 - An executor run starts with no memory of the session: what it needs arrives in the brief or prompt, on top of `AGENTS.md`, which both Codex and Gemini auto-load. Gemini runs read-only and cannot run commands, so its harness writes out what it needs from git.
 - A review round runs the independent review lane, `codex-review`, and `gemini-review` in parallel, lanes kept independent. For a GPT-implemented change, Claude and Gemini are the cross-model checks; a Codex review of Codex-written code is a separate-session self-review — weigh it accordingly.
