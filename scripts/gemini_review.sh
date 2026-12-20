@@ -17,7 +17,8 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -p) shift; pr=${1:-}; [ -n "$pr" ] || die '-p needs a PR number' ;;
     -f) shift; focus=${1:-}; [ -n "$focus" ] || die '-f needs focus text' ;;
-    -d) shift; d=$(cd "${1:-}" 2>/dev/null && pwd) || die '-d needs an existing directory'; extra_dirs+=("$d") ;;
+    -d) shift; [ -n "${1:-}" ] && [ -d "$1" ] || die '-d needs an existing directory'
+        d=$(CDPATH='' cd -P -- "$1" && pwd) || die "cannot resolve $1"; extra_dirs+=("$d") ;;
     --dry-run) dry_run=1 ;;
     *) die "unknown argument: $1" ;;
   esac

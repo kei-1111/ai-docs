@@ -4,9 +4,7 @@
 # cannot write or run commands, from the repository root.
 # Headless agy soft-denies any read outside the readable roots (the workspace
 # and each extra dir) and ends the turn there, with exit status 0 and stdout
-# holding at most a preamble. Only agy's log records the denial, so every
-# attempt logs to its own file: an attempt with a soft-deny is never accepted,
-# and the same conversation is resumed with a reminder to stay in the roots.
+# holding at most a preamble. Only agy's log records the denial.
 # Usage: scripts/gemini_exec.sh <prompt-file> [<extra-readable-dir>...]
 set -u -o pipefail
 

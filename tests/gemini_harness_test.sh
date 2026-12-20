@@ -4,7 +4,8 @@
 set -u
 
 root=$(cd "$(dirname "$0")/.." && pwd) || exit 1
-work=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/gemini-harness-test.XXXXXX")" && pwd) || exit 1
+work=$(mktemp -d "${TMPDIR:-/tmp}/gemini-harness-test.XXXXXX") || exit 1
+work=$(cd "$work" && pwd -P) || exit 1
 trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/bin" "$work/repo/scripts" "$work/extra" "$work/tmp"
@@ -93,6 +94,12 @@ check 'context dir is still readable' \
 
 run clean gemini_review.sh -d "$work/missing"
 check '-d with a missing directory fails' [ "$status" -ne 0 ]
+
+run clean gemini_review.sh -d ''
+check '-d with an empty argument fails' [ "$status" -ne 0 ]
+
+run clean gemini_review.sh -d --
+check '-d followed by -- fails' [ "$status" -ne 0 ]
 
 [ "$fail" -eq 0 ] && echo 'gemini harness tests passed'
 exit "$fail"
