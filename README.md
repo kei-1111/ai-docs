@@ -8,15 +8,18 @@ module sharing; the two are unrelated).
 ## Roles
 
 Claude Code is the orchestrator and the only entry point: it talks to the user, plans, decides,
-reviews, and reports, and the skills, subagents, and rules here are written from its side. The
-Codex CLI is an executor that Claude invokes through the `codex_*` harnesses — implementation, cross-model
-review, second opinions. The lane table is canonical in `rules/working-agreement.md` — Roles.
+reviews, and reports, and the skills, subagents, and rules here are written from its side. GPT
+(the Codex CLI) and Gemini (the Antigravity CLI, `agy`) are executors that Claude invokes through
+the harness scripts — GPT implements, reviews, and gives second opinions; Gemini reviews
+read-only. The lane table is canonical in `rules/working-agreement.md` — Roles.
 
 | Surface | Read by |
 |---|---|
 | `skills/`, `agents/`, `rules/` | Claude Code |
-| `scripts/codex_*.sh` | Claude Code, which runs them to invoke Codex |
-| The consumer's `AGENTS.md` and `.codex/skills/` | Codex, auto-loaded when a harness invokes it |
+| `scripts/codex_*.sh`, `scripts/gemini_*.sh` | Claude Code, which runs them to invoke an executor |
+| The consumer's `AGENTS.md` | Codex and Gemini, auto-loaded when a harness invokes them |
+| The consumer's `.codex/skills/` | Codex |
+| The diff and rule list a `gemini_*` harness writes out | Gemini, in read-only plan mode |
 
 ## Layout
 
@@ -55,7 +58,7 @@ consuming repository provides:
 - `ai-docs/project/doc-surfaces.md` — the document-surface inventory read by `update-docs`
   (fixed name, always defined; kept outside `.claude/rules/` so it is not loaded into every
   session)
-- `AGENTS.md` — what a Codex run needs beyond its brief: the project overview and pointers to
+- `AGENTS.md` — the one instruction file for every executor (Codex and Gemini both auto-load it; no `GEMINI.md`), carrying what an executor run needs beyond its brief: the project overview and pointers to
   `.claude/rules/*.md`; orchestration (Issues, PRs, dispatch, review loops) stays out of it
 - Project rule overlays (`*.project.md`) for seams of the rule cores — commit scopes,
   test-suite mapping, hooks, project invariants
@@ -81,7 +84,8 @@ otherwise linger as dangling symlinks. Consumers pin a commit, so an upstream ch
 applies silently.
 
 Prerequisites for the `codex-*` skills and the `codex-implementer` agent: the `codex` CLI
-installed and authenticated. A missing CLI fails fast via an explicit preflight check; a
+installed and authenticated. For the `gemini-*` skills: the Antigravity CLI `agy` on `PATH`,
+signed in once with `agy login`. A missing CLI fails fast via an explicit preflight check; a
 missing or expired authentication surfaces as a normal runtime error instead.
 
 `scripts/check_structure.sh` (run by CI on every push and PR) verifies the structural

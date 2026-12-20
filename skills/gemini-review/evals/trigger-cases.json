@@ -1,0 +1,22 @@
+[
+  {
+    "query": "Geminiにレビューしてもらって",
+    "should_trigger": true
+  },
+  {
+    "query": "この差分をGeminiでレビューして",
+    "should_trigger": true
+  },
+  {
+    "query": "Codexにレビューしてもらって",
+    "should_trigger": false
+  },
+  {
+    "query": "全部のモデルでレビューして",
+    "should_trigger": false
+  },
+  {
+    "query": "このPRをレビューして",
+    "should_trigger": false
+  }
+]

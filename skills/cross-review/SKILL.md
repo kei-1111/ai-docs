@@ -1,15 +1,15 @@
 ---
 name: cross-review
-description: Run Claude's own review and an independent Codex review over the same change, then reconcile both into a single report (agreements, conflicts, findings unique to each). Use when the user wants both models' review, a two-reviewer double check, or 「ClaudeとCodexの両方でレビューして」. For a single second opinion from Codex alone, use codex-review.
+description: Review the same change through Claude, Codex (GPT), and Gemini in parallel, then reconcile them into a single report (agreements, conflicts, findings unique to each). Use when the user wants several models' review, a multi-reviewer double check, or 「ClaudeとCodexとGeminiでレビューして」「全モデルでレビューして」. For a single opinion from one model, use codex-review or gemini-review.
 ---
 
 # Cross review
 
 ## Task overview
 
-Review the same change through two independent lanes — the independent review lane and a
-Codex review — and reconcile the verified findings into one report. Keep the lanes independent: never
-feed one lane's findings into the other's prompt. This skill never edits code.
+Review the same change through three independent lanes — Claude's independent review lane, Codex,
+and Gemini — and reconcile the verified findings into one report. Keep the lanes independent:
+never feed one lane's findings into another's prompt. This skill never edits code.
 
 ## Workflow
 
@@ -19,34 +19,34 @@ Same resolution as `codex-review`: a PR number/URL argument → that PR; no argu
 changes if any, otherwise the current branch vs `origin/main` (fetch first — the local `main` ref
 may be stale). State the chosen target in the report.
 
-### 2. Claude lane
+### 2. Run the lanes in parallel
 
-Run the independent review lane (`.claude/rules/working-agreement.md` — Roles) over the target diff.
+- **Claude** — the independent review lane (`.claude/rules/working-agreement.md` — Roles) over
+  the target diff
+- **Codex** — `scripts/codex_review.sh` (`codex-review` step 2)
+- **Gemini** — `scripts/gemini_review.sh` (`gemini-review` step 2)
 
-### 3. Codex lane
+A lane that fails (CLI missing, quota exhausted, empty output) is reported as missing, never
+read as "no findings"; the other lanes still complete.
 
-Follow `ai-docs/shared/skills/codex-review/SKILL.md` steps 2–3 for the same target: run
-`scripts/codex_review.sh`, then verify every finding against the actual code. Do not
-present the Codex result standalone — it feeds the reconciliation below.
+### 3. Verify and reconcile
 
-### 4. Reconcile
+Verify every lane's findings the same way (`codex-review` step 3), then bucket them:
 
-Verify the Claude lane's findings the same way as the Codex lane's (`codex-review` step 3), then
-bucket them:
+- **一致** — two or more lanes report it (highest confidence); name the lanes
+- **相違** — lanes assess the same code differently; investigate and take a position
+- **単独** — verified findings from one lane only, labeled Claude / Codex / Gemini
 
-- **一致** — both lanes report it (highest confidence)
-- **相違** — the lanes assess the same code differently; investigate and take a position
-- **Claude のみ** / **Codex のみ** — verified findings unique to one lane
-
-### 5. Present to the user
+### 4. Present to the user
 
 Report per bucket, severity-ordered with `file:line`; include rejected findings with their
-verification result, plus 推奨アクション (修正する / しない / 別 Issue 化).
+verification result and which lane raised them, any missing lane, plus 推奨アクション
+(修正する / しない / 別 Issue 化).
 
 ## Argument handling
 
 | Argument | Behavior |
 |---|---|
-| PR number / URL | Review that PR |
-| Free-form focus (e.g. "パフォーマンス観点で") | Add as a review focus to both lanes |
+| PR number / URL | Review that PR (checked out first, for the Gemini lane) |
+| Free-form focus (e.g. "パフォーマンス観点で") | Add as a review focus to every lane |
 | (none) | Review uncommitted changes, else current branch vs origin/main |

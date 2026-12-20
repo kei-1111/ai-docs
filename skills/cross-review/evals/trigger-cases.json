@@ -4,12 +4,20 @@
     "should_trigger": true
   },
   {
+    "query": "ClaudeとCodexとGeminiでレビューして",
+    "should_trigger": true
+  },
+  {
     "query": "2つのモデルでダブルチェックしてほしい",
     "should_trigger": true
   },
   {
     "query": "cross-reviewして",
     "should_trigger": true
+  },
+  {
+    "query": "Geminiにレビューしてもらって",
+    "should_trigger": false
   },
   {
     "query": "Codexにレビューしてもらって",

@@ -1,7 +1,7 @@
 # Working Agreement
 
 Canonical working rules for this repository. Claude Code, the orchestrator, loads this rule in
-every session; Codex, invoked as an executor, reaches it through `AGENTS.md`, which points here.
+every session; the executors (Codex and Gemini) reach it through `AGENTS.md`, which points here.
 When they drift, this file wins. Project-specific seams of this agreement live in
 `.claude/rules/working-agreement.project.md`.
 
@@ -22,19 +22,21 @@ approach; project-specific invariants are stated in the project rules.
 ## Roles
 
 Claude Code orchestrates: it alone talks to the user, plans, decides, delegates, reviews, and
-reports, and the skills and rules are written from its side. Codex is an executor that Claude invokes
-through the checked-in harnesses — never an entry point.
+reports, and the skills and rules are written from its side. GPT (the Codex CLI) and Gemini (the
+Antigravity CLI, `agy`) are executors that Claude invokes through the checked-in harnesses —
+never entry points. Model ids are pinned in the harness scripts only.
 
 | Lane | Runs on | Entry |
 |---|---|---|
-| Implementation — the default once the plan is settled | Codex | `codex-implementer` agent (procedure: `codex-implement` skill) |
+| Implementation — the default once the plan is settled | GPT | `codex-implementer` agent (procedure: `codex-implement` skill) |
 | Implementation that needs judgment while typing (architecture, UI aesthetics), or when the Codex CLI is unavailable | Claude | `implementer` agent, or direct edits for a Small change |
 | Independent review | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
-| Cross-model review | Codex | `codex-review` skill |
-| Second opinion | Codex | `codex-ask` skill |
+| Cross-model review — conventions and test fidelity | GPT | `codex-review` skill |
+| Cross-model review — bug-hunting recall | Gemini | `gemini-review` skill |
+| Second opinion | GPT | `codex-ask` skill |
 
-- A Codex run starts with no memory of the session: what it needs arrives in the brief or prompt, on top of `AGENTS.md`, which Codex auto-loads.
-- A review round runs the independent review lane and the cross-model review in parallel, lanes kept independent. For a Codex-implemented change the independent review lane is the cross-model check; a Codex review of Codex-written code is a separate-session self-review — weigh it accordingly.
+- An executor run starts with no memory of the session: what it needs arrives in the brief or prompt, on top of `AGENTS.md`, which both Codex and Gemini auto-load. Gemini runs read-only and cannot run commands, so its harness writes out what it needs from git.
+- A review round runs the independent review lane, `codex-review`, and `gemini-review` in parallel, lanes kept independent. For a GPT-implemented change, Claude and Gemini are the cross-model checks; a Codex review of Codex-written code is a separate-session self-review — weigh it accordingly.
 - Run only one implementation lane at a time in a working tree.
 
 ## Before Editing
@@ -98,4 +100,4 @@ These rules govern every written output — rules, skills, documents, Issue and 
 
 - Never expose secrets, credentials, tokens, signing material, or machine-specific configuration.
 - Do not add heavy dependencies without approval.
-- `AGENTS.md` carries only what a Codex run needs beyond its brief — the project overview and pointers to these rules; orchestration (Issues, PRs, dispatch, review loops) stays out of it.
+- `AGENTS.md` is the one instruction file for every executor (no `GEMINI.md`) and carries only what an executor run needs beyond its brief — the project overview and pointers to these rules; orchestration (Issues, PRs, dispatch, review loops) stays out of it.
