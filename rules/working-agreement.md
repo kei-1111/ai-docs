@@ -24,14 +24,14 @@ approach; project-specific invariants are stated in the project rules.
 Claude Code orchestrates: it alone talks to the user, plans, decides, delegates, reviews, and
 reports, and the skills and rules are written from its side. GPT (the Codex CLI) and Gemini (the
 Antigravity CLI, `agy`) are executors that Claude invokes through the checked-in harnesses —
-never entry points. Model ids are pinned in the harness scripts only.
+never entry points. Executor model ids are pinned in the harness scripts only.
 
 | Lane | Runs on | Entry |
 |---|---|---|
 | Implementation — the default once the plan is settled | GPT | `codex-implementer` agent (procedure: `codex-implement` skill) |
 | Implementation that needs judgment while typing (architecture, UI aesthetics), or when the Codex CLI is unavailable | Claude | `implementer` agent, or direct edits for a Small change |
 | Independent review | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
-| Cross-model review — conventions and test fidelity | GPT | `codex-review` skill |
+| Cross-model review — project conventions | GPT | `codex-review` skill |
 | Cross-model review — bug-hunting recall | Gemini | `gemini-review` skill |
 | Second opinion | GPT and Gemini | `second-opinion` skill |
 

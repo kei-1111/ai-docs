@@ -16,7 +16,8 @@ Roles.
 
 | Surface | Read by |
 |---|---|
-| `skills/`, `agents/`, `rules/` | Claude Code |
+| `skills/`, `agents/` | Claude Code |
+| `rules/` | Claude Code; the executors through `AGENTS.md`'s pointers and the briefs |
 | `scripts/codex_*.sh`, `scripts/gemini_*.sh` | Claude Code, which runs them to invoke an executor |
 | The consumer's `AGENTS.md` | Codex and Gemini, auto-loaded when a harness invokes them |
 | The consumer's `.codex/skills/` | Codex |

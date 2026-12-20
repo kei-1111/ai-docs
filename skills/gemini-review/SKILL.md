@@ -29,8 +29,8 @@ The script owns composition and invocation: it writes the target's diff and the 
 `scripts/list_matching_rules.sh` to a context directory, then runs `agy` headless in plan mode —
 Gemini reads files but cannot write or run commands, so everything it needs from git is in that
 directory. Empty output is a failure, never "no findings". `--dry-run` prints the prompt without
-calling Gemini. Add caller context the script cannot know via `-f`. A run takes minutes; run it
-in the background when other lanes run alongside.
+calling Gemini. Add caller context the script cannot know via `-f`. Always run it in the
+background: a run takes minutes and can outlast a foreground command's time limit.
 
 ### 3. Verify before relaying
 

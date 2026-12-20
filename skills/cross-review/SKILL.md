@@ -21,6 +21,8 @@ may be stale). State the chosen target in the report.
 
 ### 2. Run the lanes in parallel
 
+Start the two harnesses in the background, then run the Claude lane.
+
 - **Claude** — the independent review lane (`.claude/rules/working-agreement.md` — Roles) over
   the target diff
 - **Codex** — `scripts/codex_review.sh` (`codex-review` step 2)

@@ -30,7 +30,8 @@ uncommitted changes, else branch vs `origin/main`), enumerates the applicable ru
 `scripts/list_matching_rules.sh`, writes a self-contained prompt telling Codex to inspect the
 diff itself and verify claims before reporting (with "no findings" explicitly allowed), and
 runs it through `scripts/codex_exec.sh` (read-only, model pinned there) — reviews never get
-workspace-write. `--dry-run` prints the composed prompt without calling Codex. Add caller
+workspace-write. Run it in the background: a run can outlast a foreground command's time
+limit. `--dry-run` prints the composed prompt without calling Codex. Add caller
 context that the script cannot know (e.g. what was adjudicated in earlier rounds) via `-f`.
 
 ### 3. Verify before relaying
