@@ -34,14 +34,13 @@ way its brief says, and the chain stops at `implement-issue`'s coordinator check
    the initial `--prompt` can be lost when it lands before the TUI is ready, so wait with
    `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000`;
    a timeout while the agent is already busy on the task is the normal case — re-send via
-   `orca terminal send --terminal <handle> --text "/ship-issue <N>" --enter`
+   `orca terminal send --terminal <handle> --text "<the same prompt>" --enter`
    only when the agent sits at an idle input without the task. Report the
    created worktree and agent handle, and end — the dispatched agent runs this same skill
    inside the worktree, and progress is monitored in the Orca app.
 
-1. **Implement** — run `implement-issue` with the given arguments (Issue number/URL, size
-   override, `no-review`); its branch precondition, plan, validation, and full review
-   loop all apply as written
+1. **Implement** — run `implement-issue` with every argument given (Argument handling); its
+   branch precondition, plan, validation, and full review loop all apply as written
 2. **Update docs** — run `update-docs` over the resulting change
 3. **Commit** — commit the reviewed work as it stands; stop and ask only when unrelated staged
    changes already exist. Per logical unit: stage only that unit's files,

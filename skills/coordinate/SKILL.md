@@ -48,7 +48,7 @@ of change it named.
    | Read what the agent has done or is asking | `orca terminal read --terminal <handle>` |
    | Send it an instruction or an answer | `orca terminal send --terminal <handle> --text "<message>" --enter` |
    | Wait for it to go idle | `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms <ms>` |
-   | Start a new agent in the worktree when its agent has exited | `orca agent launch --agent claude --model opus --worktree "path:<worktree-path>" --prompt "<message>" --json` |
+   | Start a new agent in the worktree when its agent has exited | `orca agent launch --agent claude --model opus --worktree "path:<worktree-path>" --prompt "/ship-issue <N> coordinated" --json` |
    | Remove the worktree after the merge | `orca worktree rm --worktree "path:<worktree-path>" --delete-branch` |
 
    Everything an Issue needs after the dispatch — a fix, a rework, a further verification the
@@ -102,9 +102,15 @@ of change it named.
 
    Answer each with an explicit acceptance, or a concrete instruction — what to change and
    why — after which the agent comes back through the same checkpoint. Answer promptly: the
-   agent is idle until you do. When you accept the validated diff, save it
-   (`git -C <worktree-path> diff <base>` to a file): it is uncommitted, and step 6 compares
-   against it.
+   agent is idle until you do. When you accept the validated diff, save it: it is uncommitted,
+   and step 6 compares against it. Snapshot the whole working tree — new files included —
+   through a throwaway index, so the worktree's own index stays untouched:
+
+       GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> add -A
+       GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> diff --cached \
+         "$(git -C <worktree-path> merge-base HEAD origin/main)" > <scratch>/accepted.diff
+
+   Step 6 takes the final tip's diff against the same merge-base and compares the two.
 6. **Try to refute the PR** — an agent's "done" is a claim to test, never a result to relay.
    Take nothing in the report on trust: the stance is to look for what is wrong with the work,
    and it passes only when that search comes up empty.
