@@ -12,10 +12,9 @@ folding each inner skill's report into one final report. This skill owns only th
 steps — it never reimplements an inner skill's logic. The chain runs through to the opened PR
 without stopping for sign-off, because the PR is where the finished work is read. Pause only for a
 decision no default can settle — a judgment call the review loop surfaces — and put that question
-to the user directly. In a worktree a coordinator session dispatched (`coordinate`), that question,
-any block, and the final report go to the coordinator instead, the way its brief says, and the
-chain also stops at `implement-issue`'s two coordinator checkpoints (the plan, and the validated
-diff before Review).
+to the user directly. Started with `coordinated`, the chain belongs to a coordinator session
+(`coordinate`): that question, any block, and the final report go to the coordinator instead, the
+way its brief says, and the chain stops at `implement-issue`'s coordinator checkpoints.
 
 ## Workflow
 
@@ -24,7 +23,9 @@ diff before Review).
    run the chain here; the sanitized name must never survive into commits or the PR.
    Anywhere else, hand the Issue to its own Orca-managed worktree instead of implementing
    in place — `orca worktree create --repo path:<repo-root> --name '<type>/#<N>' --issue <N>
-   --no-parent --agent claude --model opus --prompt "/ship-issue <N>" --json`. Capture the worktree
+   --no-parent --agent claude --model opus --prompt "/ship-issue <N>" --json` (from a coordinator
+   session the prompt is `/ship-issue <N> coordinated`, on the re-send below too, so the agent
+   knows from its first turn whom it answers to). Capture the worktree
    `path` (`result.worktree.path`) and the agent's terminal handle
    (`result.launch.outcome.handle`) from the create response itself — do not re-derive them
    afterwards via `worktree list` / `terminal list`. The CLI has no branch flag and creates
@@ -88,4 +89,5 @@ If an inner step fails or the user stops the chain, report what completed and wh
 |---|---|
 | Issue number / URL | Passed through to `implement-issue` |
 | `small` / `medium` / `large` / `no-review` | Passed through to `implement-issue` (size override / skip its review step) |
+| `coordinated` | Passed through to `implement-issue`; a coordinator session dispatched this worktree |
 | (none) | `implement-issue` derives `#<N>` from the current branch name `<type>/#<N>` |

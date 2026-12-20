@@ -27,18 +27,14 @@ created by `ship-issue`'s dispatch step.
    leaves something genuinely unsettled: a short prose summary for Small/Medium;
    for a Large change, an HTML page rendered from
    `references/plan-template.html` per that template's own header contract, published as an
-   Artifact. In a worktree a coordinator session dispatched (`coordinate`), a Medium or Large
-   plan goes to the coordinator first — approach, where each piece of state lives, files
-   touched — and implementation starts on its answer
+   Artifact. With `coordinated`, a Medium or Large plan is a checkpoint (see below)
 5. **Implement** — delegate execution to the implementation lane the plan calls for
    (`.claude/rules/working-agreement.md` — Roles) with the concrete plan, then review the diff
    yourself; a Small change may instead be edited directly without delegation. When the change
    adds or modifies logic in a testable layer, run this step through the `tdd` skill's
    red-green-refactor workflow instead of implementing first and testing after
-6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`. In a
-   coordinator-dispatched worktree, a Medium or Large change then stops for the coordinator's
-   read of the validated diff: send what changed and why this shape, and start Review on its
-   answer — a review loop spent on a shape that then changes is wasted
+6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`. With
+   `coordinated`, a Medium or Large validated diff is a checkpoint (see below)
 7. **Review** — the same loop at every change size, ending only when a round produces zero
    actionable findings. Every round runs three lanes in parallel on the same diff, kept
    independent: the independent review lane (`rules-reviewer` and `code-reviewer`),
@@ -66,6 +62,21 @@ Classify during Plan; when in doubt, pick the larger tier. The user's explicit o
 | Medium | Multi-file change contained in one module/feature, established patterns, low risk |
 | Large | Cross-module, DI/navigation/build wiring, release-impacting, or the Issue leaves real ambiguity |
 
+## Coordinator checkpoints
+
+With `coordinated`, a coordinator session (`coordinate`) dispatched this worktree. Planning waits
+for its brief, which names the session to report to and how. A Medium or Large change then stops
+twice and sends the coordinator a checkpoint message:
+
+| Checkpoint | Sent | Continues with |
+|---|---|---|
+| Plan — after step 4 | Approach, where each piece of state lives, files touched; for a Large change, the plan Artifact's link | Implement |
+| Validated diff — after step 6 | What changed and why this shape, on which validation it stands | Review — or straight to Report under `no-review` |
+
+Work continues only on the coordinator's explicit acceptance. A change request is carried out,
+re-validated where code changed, and sent back through the same checkpoint. A Small change has
+no checkpoint.
+
 ## Notes
 
 - Make the smallest coherent change; if the Issue bundles several concerns, propose splitting first
@@ -81,4 +92,5 @@ Classify during Plan; when in doubt, pick the larger tier. The user's explicit o
 | Issue number / URL | Target that Issue |
 | `small` / `medium` / `large` | Override the change-size classification |
 | `no-review` | Skip the Review step regardless of size |
+| `coordinated` | A coordinator session dispatched this worktree — see Coordinator checkpoints |
 | (none) | Derive `#<N>` from the current branch name `<type>/#<N>` |

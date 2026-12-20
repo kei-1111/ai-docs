@@ -37,8 +37,9 @@ of change it named.
    it; the coordinator never implements on its own checkout.
 2. **Dispatch** — every Issue is implemented by its own agent in its own Orca worktree, started
    from this session. The create command, the branch rename, and the delivery check are
-   canonical in `ship-issue` — Dispatch (step 0); run them from the main checkout and keep the
-   worktree path and the agent's terminal handle from the create response. From then on the
+   canonical in `ship-issue` — Dispatch (step 0), with its `coordinated` prompt; run them from
+   the main checkout and keep the worktree path and the agent's terminal handle from the
+   create response. From then on the
    coordinator reaches that agent through Orca:
 
    | Purpose | Command |
@@ -71,17 +72,17 @@ of change it named.
    that the new Issue does not edit the same files as a worktree still in flight; when it
    does, order the two or tell both agents which one merges `main` second.
 3. **Brief the agent** — right after the dispatch, send the worktree agent what the Issue does
-   not carry:
-   - The coordinator is its only point of contact. Every question, block, and completion
-     report goes to the coordinator's session by `SendMessage` — its first line saying which of
-     the three it is and the Issue number — and the agent then waits for the answer. It never
+   not carry; a `coordinated` agent holds its planning until this arrives:
+   - The coordinator is its only point of contact. Every question, block, checkpoint, and
+     completion report goes to the coordinator's session by `SendMessage` — its first line
+     saying which of the four it is and the Issue number — and the agent then waits for the
+     answer. It never
      asks the user (no `AskUserQuestion`) and never leaves a question in its terminal for the
      user to find
    - Shared resources (a test device, an emulator, a port) and the turn it has on them, with
      what it must leave as found
    - Operations it must not perform — whatever the user reserved for themselves, and anything
      this session was itself denied; a denied operation is never routed through another agent
-   - The two design checkpoints of step 5, for a Medium or Large change
    - What the completion report contains: what was verified at runtime and how, what was not
      verified, and every state it changed outside the repository
 4. **Answer** — when an agent asks, check the claim against the code before deciding; an
@@ -89,8 +90,8 @@ of change it named.
    decision and its reason. Keep a single holder per shared resource and queue the rest.
 5. **Settle the design before the review loop** — the review loop is the expensive part of
    an Issue, and a shape that changes after it sends the loop round again. So the design
-   judgment comes first, at two checkpoints the agent stops at for a Medium or Large change
-   (`implement-issue` — Change size; a Small one skips both):
+   judgment comes first, at the two checkpoints a `coordinated` agent stops at for a Medium or
+   Large change (`implement-issue` — Coordinator checkpoints; a Small one has none):
    - The plan, before it implements. Judge the approach against the requirement: where each
      piece of state lives, which way the dependencies point, whether an existing
      implementation already sets the pattern
@@ -99,14 +100,17 @@ of change it named.
      clear to read, even at the cost of more code? Smallest is not the criterion. Does it
      follow the project's existing implementations and layer conventions?
 
-   Answer each with a decision and its reason, or a concrete instruction — what to change and
-   why. Answer promptly: the agent is idle until you do.
+   Answer each with an explicit acceptance, or a concrete instruction — what to change and
+   why — after which the agent comes back through the same checkpoint. Answer promptly: the
+   agent is idle until you do. When you accept the validated diff, save it
+   (`git -C <worktree-path> diff <base>` to a file): it is uncommitted, and step 6 compares
+   against it.
 6. **Try to refute the PR** — an agent's "done" is a claim to test, never a result to relay.
    Take nothing in the report on trust: the stance is to look for what is wrong with the work,
    and it passes only when that search comes up empty.
-   - Read what changed since the diff you accepted at step 5 — the whole diff when the change
-     skipped the checkpoints — before the agent's summary of it, and form your own account of
-     what it does; where the two accounts differ, the diff is right
+   - Read what changed since the diff you saved at step 5 (compare the final diff with it) —
+     the whole diff when the change had no checkpoint — before the agent's summary of it, and
+     form your own account of what it does; where the two accounts differ, the diff is right
    - Re-derive each load-bearing claim from primary evidence — the code at the tip, the check
      results, the captured output or recording — rather than from the sentence that reports it.
      "Passed", "verified", and "reviewed" each need the run, the tip it ran on, and what it
