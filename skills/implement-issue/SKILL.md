@@ -38,7 +38,9 @@ created by `ship-issue`'s dispatch step.
    actionable findings. Every round runs three lanes in parallel on the same diff, kept
    independent: the independent review lane (`rules-reviewer` and `code-reviewer`),
    `codex-review`, and `gemini-review`. A lane that fails (CLI missing, quota exhausted, empty
-   output) is reported as missing, never read as "no findings". For a GPT-implemented change,
+   output) is reported as missing, never read as "no findings", and a round with a missing
+   lane never ends the loop: re-run that lane once it can run, or ask the user whether to close
+   without it. For a GPT-implemented change,
    Claude and Gemini are the cross-model checks; a Codex review of Codex-written code is a
    separate-session self-review — weigh it accordingly. Per round: fix verified findings and
    re-validate, record rejected ones with their verification result, and put judgment calls to
