@@ -47,7 +47,13 @@ of change it named.
    | Read what the agent has done or is asking | `orca terminal read --terminal <handle>` |
    | Send it an instruction or an answer | `orca terminal send --terminal <handle> --text "<message>" --enter` |
    | Wait for it to go idle | `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms <ms>` |
+   | Start a new agent in the worktree when its agent has exited | `orca agent launch --agent claude --worktree "path:<worktree-path>" --prompt "<message>" --json` |
    | Remove the worktree after the merge | `orca worktree rm --worktree "path:<worktree-path>" --delete-branch` |
+
+   Everything an Issue needs after the dispatch — a fix, a rework, a further verification the
+   coordinator asks for — goes to the agent in that Issue's worktree, where the user can watch
+   it in the Orca app. The coordinator does not hand such work to a subagent of its own
+   session: that runs out of the user's sight.
 
    After a send, read the terminal back to confirm the message arrived. An agent that writes
    through session-to-session messaging (`SendMessage`) carries its reply address in the
