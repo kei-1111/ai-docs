@@ -59,13 +59,24 @@ of change it named.
    new terminal handle that replaces the old one, and its prompt needs the same delivery check
    as the dispatch. An agent that writes
    through session-to-session messaging (`SendMessage`) carries its reply address in the
-   message — answer there, and fall back to the terminal otherwise. Before dispatching, check
+   message — answer there, and fall back to the terminal otherwise.
+
+   The user hears from agents only through the coordinator, so the coordinator must hear from
+   every agent without being asked. Send the brief (step 3) by `SendMessage` to the agent's
+   session — `ListAgents` shows it once it has started — with `notify_when_idle: true`, and
+   subscribe again with each later instruction or answer. When the idle notice arrives without
+   a message from the agent, read its terminal: it has stopped on something it did not report.
+
+   Before dispatching, check
    that the new Issue does not edit the same files as a worktree still in flight; when it
    does, order the two or tell both agents which one merges `main` second.
 3. **Brief the agent** — right after the dispatch, send the worktree agent what the Issue does
    not carry:
-   - The coordinator is its point of contact: judgment calls, premise mismatches, and blocks go
-     to the coordinator, not to the user
+   - The coordinator is its only point of contact. Every question, block, and completion
+     report goes to the coordinator's session by `SendMessage` — its first line saying which of
+     the three it is and the Issue number — and the agent then waits for the answer. It never
+     asks the user (no `AskUserQuestion`) and never leaves a question in its terminal for the
+     user to find
    - Shared resources (a test device, an emulator, a port) and the turn it has on them, with
      what it must leave as found
    - Operations it must not perform — whatever the user reserved for themselves, and anything

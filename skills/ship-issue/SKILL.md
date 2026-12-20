@@ -12,7 +12,8 @@ folding each inner skill's report into one final report. This skill owns only th
 steps — it never reimplements an inner skill's logic. The chain runs through to the opened PR
 without stopping for sign-off, because the PR is where the finished work is read. Pause only for a
 decision no default can settle — a judgment call the review loop surfaces — and put that question
-to the user directly.
+to the user directly. In a worktree a coordinator session dispatched (`coordinate`), that question,
+any block, and the final report go to the coordinator instead, the way its brief says.
 
 ## Workflow
 
