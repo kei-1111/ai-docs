@@ -1,7 +1,7 @@
 ---
 name: rules-reviewer
 description: Reviews a diff against the repository's conventions in `.claude/rules/*.md` and reports violations with rule citations, separating must-fix from suggestions. Read-only. Part of the independent review lane alongside code-reviewer; use after writing or modifying code, before a commit or PR, or for a conventions check. Specify which diff to review (defaults to the working tree) and optionally a lens to prioritize (e.g. UI, architecture).
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 

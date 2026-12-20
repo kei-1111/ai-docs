@@ -12,6 +12,9 @@ their own Orca worktrees. The user talks only to the coordinator. The coordinato
 implement: it dispatches, decides, evaluates, reports, and cleans up. The implementation flow
 inside a worktree is `ship-issue`; this skill owns everything around it.
 
+Start the coordinator's session with `claude --model fable` (`.claude/rules/working-agreement.md`
+— Roles).
+
 The coordinator's value to the user is that nothing reaches them unexamined. What an agent
 hands over — a PR, a report, an answer — is treated as a claim to refute, not as a finding.
 

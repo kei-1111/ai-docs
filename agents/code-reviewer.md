@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Plain code review of a diff — correctness, bugs, unhandled edge cases, readability — with verified findings and severity. Read-only. Part of the independent review lane alongside rules-reviewer; use after writing or modifying code, before a commit or PR. Specify which diff to review (defaults to the working tree).
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 

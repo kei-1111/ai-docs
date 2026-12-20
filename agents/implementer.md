@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Implements a planned code change on Claude. Use instead of codex-implementer when the edit needs judgment while typing (architecture, UI aesthetics) or the Codex CLI is unavailable (working agreement — Roles). Provide a concrete plan (target files, approach, constraints). Not for planning or reviewing.
-model: sonnet
+model: opus
 ---
 
 # implementer

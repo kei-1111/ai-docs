@@ -21,7 +21,7 @@ to the user directly.
    run the chain here; the sanitized name must never survive into commits or the PR.
    Anywhere else, hand the Issue to its own Orca-managed worktree instead of implementing
    in place — `orca worktree create --repo path:<repo-root> --name '<type>/#<N>' --issue <N>
-   --no-parent --agent claude --prompt "/ship-issue <N>" --json`. Capture the worktree
+   --no-parent --agent claude --model opus --prompt "/ship-issue <N>" --json`. Capture the worktree
    `path` (`result.worktree.path`) and the agent's terminal handle
    (`result.launch.outcome.handle`) from the create response itself — do not re-derive them
    afterwards via `worktree list` / `terminal list`. The CLI has no branch flag and creates
