@@ -1,7 +1,7 @@
 ---
 name: second-opinion
 description: Ask GPT (the Codex CLI) and Gemini (the Antigravity CLI) in parallel for a second opinion on the current discussion — implementation approach, written code, or design decision — and compare their views with Claude's. Use when the user asks for a second opinion, "look at this from another angle", another agent's or model's take (「別エージェントにも聞いてほしい」「GPTとGeminiの意見も聞いて」), or names one model (「Codexの意見も聞いてみて」「Geminiに聞いて」) — then ask that model only.
-allowed-tools: Bash(codex:*), Bash(scripts/gemini_exec.sh:*), Bash(./scripts/gemini_exec.sh:*), Read(*), Write
+allowed-tools: Bash(scripts/codex_exec.sh:*), Bash(./scripts/codex_exec.sh:*), Bash(scripts/gemini_exec.sh:*), Bash(./scripts/gemini_exec.sh:*), Read(*), Write
 ---
 
 # Second opinion
@@ -31,10 +31,10 @@ file — in a temp directory passed as an extra readable directory — not a com
 
 ### 2. Ask both in parallel
 
-Run both in the background at once; read-only by design — never grant write access here:
+Run both in the background at once; both runners are read-only and pin their model:
 
 ```bash
-codex exec --sandbox read-only - < <prompt-file>
+scripts/codex_exec.sh <prompt-file>
 scripts/gemini_exec.sh <prompt-file> [<extra-readable-dir>]
 ```
 

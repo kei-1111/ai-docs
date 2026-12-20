@@ -1,7 +1,7 @@
 ---
 name: codex-review
 description: Have the OpenAI Codex CLI review code changes (working tree, branch diff, or a PR) as an independent second reviewer. Use when the user asks for a Codex review or "Codexにレビューしてもらって" — a single opinion from Codex alone; for every model's reconciled review use cross-review.
-allowed-tools: Bash(scripts/codex_review.sh:*), Bash(./scripts/codex_review.sh:*), Bash(git:*), Bash(gh:*), Read(*)
+allowed-tools: Bash(scripts/codex_review.sh:*), Bash(./scripts/codex_review.sh:*), Bash(scripts/codex_exec.sh:*), Bash(./scripts/codex_exec.sh:*), Bash(git:*), Bash(gh:*), Read(*)
 ---
 
 # Review by Codex
@@ -29,7 +29,7 @@ The script owns composition and invocation: it determines the target (given PR, 
 uncommitted changes, else branch vs `origin/main`), enumerates the applicable rules with
 `scripts/list_matching_rules.sh`, writes a self-contained prompt telling Codex to inspect the
 diff itself and verify claims before reporting (with "no findings" explicitly allowed), and
-runs `codex exec --sandbox read-only` with the prompt passed via stdin — reviews never get
+runs it through `scripts/codex_exec.sh` (read-only, model pinned there) — reviews never get
 workspace-write. `--dry-run` prints the composed prompt without calling Codex. Add caller
 context that the script cannot know (e.g. what was adjudicated in earlier rounds) via `-f`.
 

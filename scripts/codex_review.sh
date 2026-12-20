@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Review harness for the codex-review skill: determines the review target,
 # enumerates the applicable rules via list_matching_rules.sh, composes the
-# self-contained prompt, and runs `codex exec --sandbox read-only` with the
-# prompt passed via stdin (an inline argument can hang the CLI at startup).
+# self-contained prompt, and runs it through scripts/codex_exec.sh.
 # Verifying the findings stays with the caller.
 # Usage: scripts/codex_review.sh [-p <PR-number>] [-f <focus>] [--dry-run]
 set -u -o pipefail
@@ -21,7 +20,6 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-command -v codex >/dev/null 2>&1 || die 'codex CLI not found on PATH'
 
 # --- Determine the target and its changed files -------------------------------
 pr_files_unknown=0
@@ -68,10 +66,5 @@ if [ "$dry_run" -eq 1 ]; then
   exit 0
 fi
 
-log=$(mktemp "${TMPDIR:-/tmp}/codex-review-out.XXXXXX") || die 'mktemp failed'
-codex exec --sandbox read-only - < "$prompt" 2>&1 | tee "$log"
-rc=$?
-echo
 echo "prompt: $prompt"
-echo "log: $log"
-exit "$rc"
+exec ./scripts/codex_exec.sh "$prompt"
