@@ -30,16 +30,20 @@ created by `ship-issue`'s dispatch step.
    Artifact
 5. **Implement** — delegate execution to the implementation lane the plan calls for
    (`.claude/rules/working-agreement.md` — Roles) with the concrete plan, then review the diff
-   yourself; a Small change may instead be edited directly without delegation. When the change adds or
-   modifies logic in a testable layer, run this step through the `tdd` skill's red-green-refactor
-   workflow instead of implementing first and testing after
+   yourself; a Small change may instead be edited directly without delegation. When the change
+   adds or modifies logic in a testable layer, run this step through the `tdd` skill's
+   red-green-refactor workflow instead of implementing first and testing after
 6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`
 7. **Review** — the same loop at every change size, ending only when a round produces zero
-   actionable findings. Every round runs the review lanes in parallel on the same diff
-   (`.claude/rules/working-agreement.md` — Roles).
-   Per round: fix verified findings and re-validate,
-   record rejected ones with their verification result, and put judgment calls to the user.
-   When findings stop converging across rounds, stop and consult instead of looping further
+   actionable findings. Every round runs three lanes in parallel on the same diff, kept
+   independent: the independent review lane (`rules-reviewer` and `code-reviewer`),
+   `codex-review`, and `gemini-review`. A lane that fails (CLI missing, quota exhausted, empty
+   output) is reported as missing, never read as "no findings". For a GPT-implemented change,
+   Claude and Gemini are the cross-model checks; a Codex review of Codex-written code is a
+   separate-session self-review — weigh it accordingly. Per round: fix verified findings and
+   re-validate, record rejected ones with their verification result, and put judgment calls to
+   the user. When findings stop converging across rounds, stop and consult instead of looping
+   further
 8. **Report** — as text: open with a prose overview of what was changed and why, then changed
    files, validation results, review rounds with fixed/rejected findings, and any deviation
    from the Issue with its reason. The HTML report belongs to the outermost `ship-issue`

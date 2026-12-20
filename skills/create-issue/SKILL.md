@@ -42,7 +42,7 @@ written beneath them.
    - A refuted claim goes back to the user before anything is filed; a claim that could not be
      verified either way stays in the body labeled as an assumption, not a fact.
    Skip this step when the Issue has no investigative premise (typos, self-evident chores). For
-   high-impact Issues, escalate to the project's cross-model review lane when one exists.
+   high-impact Issues, also have GPT and Gemini try to refute the claims (`second-opinion`).
 5. **Create** — `gh issue create`, without adding assignees, labels, milestones, or projects unless requested
 6. **Hand off or stop** — print the created issue URL, then by default continue straight into
    the autonomous flow: invoke `ship-issue <N>`, whose Dispatch step moves the work into its
