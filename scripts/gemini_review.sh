@@ -26,6 +26,7 @@ done
 cd "$repo" || die "cannot cd to $repo"
 
 ctx=$(mktemp -d "${TMPDIR:-/tmp}/gemini-review.XXXXXX") || die 'mktemp failed'
+ctx=$(CDPATH='' cd -P -- "$ctx" && pwd) || die "cannot resolve $ctx"
 
 # --- Determine the target: plan mode cannot run git, so the diff is written out.
 # The reviewer reads changed files from the workspace, so a PR must be checked out.

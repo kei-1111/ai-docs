@@ -112,6 +112,16 @@ check 'relative prompt file reaches agy' grep -qF 'Relative prompt.' "$state/arg
 check 'relative extra dir is made absolute' \
   grep -qxF "$work/repo/sub/rel" <(grep -A1 -x -- '--add-dir' "$state/args-1")
 
+ln -s "$work/tmp" "$work/tmplink"
+state=$(mktemp -d "$work/state.XXXXXX")
+out=$(cd "$work/repo" && PATH="$work/bin:$PATH" TMPDIR="$work/tmplink" STUB_STATE=$state STUB_SCENARIO=clean \
+  ./scripts/gemini_review.sh 2>&1)
+status=$?
+ctx_root=$(grep -A1 -x -- '--add-dir' "$state/args-1" | grep 'gemini-review\.' | head -1)
+check 'review through a symlinked TMPDIR succeeds' [ "$status" -eq 0 ]
+check 'the prompt names the context dir by the same path as its readable root' \
+  grep -qF "$ctx_root/target.diff" "$state/args-1"
+
 run clean gemini_exec.sh "$work/prompt.txt" "$work/missing"
 check 'a missing extra dir fails' [ "$status" -ne 0 ]
 
