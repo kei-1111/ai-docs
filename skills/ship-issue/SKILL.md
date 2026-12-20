@@ -13,7 +13,9 @@ steps — it never reimplements an inner skill's logic. The chain runs through t
 without stopping for sign-off, because the PR is where the finished work is read. Pause only for a
 decision no default can settle — a judgment call the review loop surfaces — and put that question
 to the user directly. In a worktree a coordinator session dispatched (`coordinate`), that question,
-any block, and the final report go to the coordinator instead, the way its brief says.
+any block, and the final report go to the coordinator instead, the way its brief says, and the
+chain also stops at `implement-issue`'s two coordinator checkpoints (the plan, and the validated
+diff before Review).
 
 ## Workflow
 

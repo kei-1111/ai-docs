@@ -56,8 +56,8 @@ of change it named.
    session: that runs out of the user's sight.
 
    After a send, read the terminal back to confirm the message arrived. A relaunch returns a
-   new terminal handle that replaces the old one, and its prompt needs the same delivery check
-   as the dispatch. An agent that writes
+   new terminal handle that replaces the old one; its prompt needs the same delivery check as
+   the dispatch, and the new agent needs the brief and a new subscription. An agent that writes
    through session-to-session messaging (`SendMessage`) carries its reply address in the
    message — answer there, and fall back to the terminal otherwise.
 
@@ -81,15 +81,31 @@ of change it named.
      what it must leave as found
    - Operations it must not perform — whatever the user reserved for themselves, and anything
      this session was itself denied; a denied operation is never routed through another agent
+   - The two design checkpoints of step 5, for a Medium or Large change
    - What the completion report contains: what was verified at runtime and how, what was not
      verified, and every state it changed outside the repository
 4. **Answer** — when an agent asks, check the claim against the code before deciding; an
    agent's objection that cites the code outranks the coordinator's first read. Reply with the
    decision and its reason. Keep a single holder per shared resource and queue the rest.
-5. **Try to refute the PR** — an agent's "done" is a claim to test, never a result to relay.
+5. **Settle the design before the review loop** — the review loop is the expensive part of
+   an Issue, and a shape that changes after it sends the loop round again. So the design
+   judgment comes first, at two checkpoints the agent stops at for a Medium or Large change
+   (`implement-issue` — Change size; a Small one skips both):
+   - The plan, before it implements. Judge the approach against the requirement: where each
+     piece of state lives, which way the dependencies point, whether an existing
+     implementation already sets the pattern
+   - The validated diff, before it starts Review. Read it yourself and argue for a different
+     design before accepting this one. Is this the best implementation for the requirement —
+     clear to read, even at the cost of more code? Smallest is not the criterion. Does it
+     follow the project's existing implementations and layer conventions?
+
+   Answer each with a decision and its reason, or a concrete instruction — what to change and
+   why. Answer promptly: the agent is idle until you do.
+6. **Try to refute the PR** — an agent's "done" is a claim to test, never a result to relay.
    Take nothing in the report on trust: the stance is to look for what is wrong with the work,
    and it passes only when that search comes up empty.
-   - Read the diff yourself, before the agent's summary of it, and form your own account of
+   - Read what changed since the diff you accepted at step 5 — the whole diff when the change
+     skipped the checkpoints — before the agent's summary of it, and form your own account of
      what it does; where the two accounts differ, the diff is right
    - Re-derive each load-bearing claim from primary evidence — the code at the tip, the check
      results, the captured output or recording — rather than from the sentence that reports it.
@@ -98,11 +114,8 @@ of change it named.
    - Look for what the report leaves out: cases not exercised, paths the change touches but the
      verification did not, findings the agent's reviewers raised and it rejected — judge each
      rejection yourself
-   - Argue for a different design before accepting this one. Is this the best implementation
-     for the requirement — clear to read, even at the cost of more code? Smallest is not the
-     criterion. Does it follow the project's existing implementations and layer conventions?
-     Does each piece of state have a natural owner, and do dependencies point the way the
-     architecture says?
+   - A design question the review loop's findings open, or one step 5 missed, is still raised
+     here — late is better than merged
    - Confirm the checks, the review loop, and the runtime verification the change type requires
      (`.claude/rules/project-validation.md`) all refer to the final tip; changes requested
      after a review converged need a fresh review of that tip
@@ -110,11 +123,11 @@ of change it named.
    When it falls short, send the agent a concrete instruction — what to change and why — and
    refute again. Only work that survives reaches the user, and the report says what the attempt
    covered and what it could not reach.
-6. **Report** — tell the user, per PR: the outcome, the design verdict and its reason, what
+7. **Report** — tell the user, per PR: the outcome, the design verdict and its reason, what
    was verified and what was not, and anything found on the side. Ask for the merge unless a
    standing approval covers it. Keep every question still waiting on the user in one numbered
    list, repeated at the end of each report until answered.
-7. **Close out** — after a merge: remove the worktree with `orca worktree rm` once it holds no
+8. **Close out** — after a merge: remove the worktree with `orca worktree rm` once it holds no
    uncommitted or unpushed work, confirm the Issue closed, restore any shared resource the
    work changed, and update the session's notes. A side finding becomes an Issue only through
    step 1.
