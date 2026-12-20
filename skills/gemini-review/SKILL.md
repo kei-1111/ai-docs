@@ -32,7 +32,7 @@ directory. Empty output is a failure, never "no findings". `--dry-run` prints th
 calling Gemini. Add caller context the script cannot know via `-f`. Gemini reads only the
 workspace, the context directory, and each `-d` directory — any other path is denied — so a
 source directory outside the workspace (extracted library sources, a scratch copy) is passed
-with `-d`, never named inside the `-f` text. Always run it in the background: a run takes
+with `-d`, never named only inside the `-f` text. Always run it in the background: a run takes
 minutes and can outlast a foreground command's time limit.
 
 ### 3. Verify before relaying

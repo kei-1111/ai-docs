@@ -101,5 +101,19 @@ check '-d with an empty argument fails' [ "$status" -ne 0 ]
 run clean gemini_review.sh -d --
 check '-d followed by -- fails' [ "$status" -ne 0 ]
 
+mkdir -p "$work/repo/sub/rel"
+echo 'Relative prompt.' > "$work/repo/sub/p.txt"
+state=$(mktemp -d "$work/state.XXXXXX")
+out=$(cd "$work/repo/sub" && PATH="$work/bin:$PATH" TMPDIR="$work/tmp" STUB_STATE=$state STUB_SCENARIO=clean \
+  ../scripts/gemini_exec.sh p.txt rel 2>&1)
+status=$?
+check 'relative paths from a subdirectory succeed' [ "$status" -eq 0 ]
+check 'relative prompt file reaches agy' grep -qF 'Relative prompt.' "$state/args-1"
+check 'relative extra dir is made absolute' \
+  grep -qxF "$work/repo/sub/rel" <(grep -A1 -x -- '--add-dir' "$state/args-1")
+
+run clean gemini_exec.sh "$work/prompt.txt" "$work/missing"
+check 'a missing extra dir fails' [ "$status" -ne 0 ]
+
 [ "$fail" -eq 0 ] && echo 'gemini harness tests passed'
 exit "$fail"

@@ -9,7 +9,6 @@ set -u -o pipefail
 die() { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
 
 repo=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repository'
-cd "$repo" || die "cannot cd to $repo"
 
 pr='' focus='' dry_run=0
 extra_dirs=()
@@ -24,6 +23,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+cd "$repo" || die "cannot cd to $repo"
 
 ctx=$(mktemp -d "${TMPDIR:-/tmp}/gemini-review.XXXXXX") || die 'mktemp failed'
 

@@ -16,17 +16,22 @@ die() { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
 [ $# -ge 1 ] || { echo 'usage: scripts/gemini_exec.sh <prompt-file> [<extra-readable-dir>...]' >&2; exit 2; }
 prompt_file=$1; shift
 [ -s "$prompt_file" ] || die "prompt file missing or empty: $prompt_file"
+prompt_text=$(cat "$prompt_file") || die "cannot read $prompt_file"
 command -v agy >/dev/null 2>&1 || die 'agy (Antigravity CLI) not found on PATH'
 repo=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repository'
-cd "$repo" || die "cannot cd to $repo"
 
 add_dirs=() roots=$repo
-for d in "$@"; do add_dirs+=(--add-dir "$d"); roots="$roots, $d"; done
+for d in "$@"; do
+  [ -n "$d" ] && [ -d "$d" ] || die "extra readable dir is not a directory: $d"
+  d=$(CDPATH='' cd -P -- "$d" && pwd) || die "cannot resolve $d"
+  add_dirs+=(--add-dir "$d"); roots="$roots, $d"
+done
+cd "$repo" || die "cannot cd to $repo"
 
 out=$(mktemp -d "${TMPDIR:-/tmp}/gemini-exec.XXXXXX") || die 'mktemp failed'
 msg="Do not run commands, edit files, or request any tool other than reading files. Read only files under these roots: $roots. A read anywhere else (including .git) is denied and ends your turn with no answer. A package or module name is not a file path: locate sources under the roots.
 
-$(cat "$prompt_file")"
+$prompt_text"
 resume=()
 attempt=0
 while :; do
@@ -47,7 +52,7 @@ while :; do
   [ -n "$id" ] ||
     die "agy denied a tool call but $log has no 'Print mode: conversation=' line — its log format changed, so the run cannot be resumed; update scripts/gemini_exec.sh"
   resume=(--conversation "$id")
-  msg="Your last tool call was denied: it was outside the readable roots ($roots). Do not retry it or read anything outside them. Continue from where you stopped and give your complete final answer."
+  msg="Your last tool call was denied. Only reading files under the readable roots ($roots) is allowed. Do not retry it, read anything outside them, or request any other tool. Continue from where you stopped and give your complete final answer."
 done
 
 cat "$response"
