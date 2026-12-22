@@ -37,7 +37,7 @@ never entry points. Executor model ids are pinned in the harness scripts only.
 
 - An executor run starts with no memory of the session: what it needs arrives in the brief or prompt, on top of `AGENTS.md`, which both Codex and Gemini auto-load. Gemini runs read-only and cannot run commands, so its harness writes out what it needs from git.
 - Run only one implementation lane at a time in a working tree.
-- Claude models: the `coordinate` session runs on Fable, each dispatched worktree's orchestrator on Opus, and the Claude subagents on Opus — except the `codex-implementer` shim, which only relays to Codex and runs on Sonnet.
+- Claude models: the `coordinate` session runs on Fable, each dispatched worktree's orchestrator on Opus, and the Claude subagents on Opus — except the `codex-implementer` shim, which only relays to Codex, and a subagent that only investigates (reads, searches, summarises), which run on Sonnet.
 
 ## Before Editing
 

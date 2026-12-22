@@ -35,7 +35,7 @@ of change it named.
 The coordinator's context holds what no other session has: the user's decisions, who holds which
 shared resource, what waits on what. Diffs and logs read into it push that out. So the reading
 an evaluation needs goes to an examiner — a fresh subagent of the coordinator's own session (the
-`Agent` tool, on Opus), one per examination — and the decision stays with the coordinator.
+`Agent` tool), one per examination — and the decision stays with the coordinator.
 
 | Work | Done by |
 |---|---|
@@ -47,13 +47,14 @@ an evaluation needs goes to an examiner — a fresh subagent of the coordinator'
 Brief an examiner with:
 
 - Paths, not pasted content: the worktree, the merge-base, the Issue number, the agent's message
-  saved to a file, the accepted diff when there is one
+  saved to a file, the snapshot of the validated diff when there is one
 - The user's decisions that bear on the change, so a settled matter does not come back as a
   finding
 - The stance: look for what is wrong with the work — agreeing is not the task
-- Its limits: it reads — files, git, run records — and nothing else: no edits, no commits, no
-  build or test run in the agent's worktree, no device, no message to another session. A run
-  it finds missing is requested from the worktree agent
+- Its limits: it reads — files, git, the Issue and the PR through `gh`, the plan Artifact, run
+  records — and changes nothing: no edits, no commits, no build or test run in the agent's
+  worktree, no device, no message to another session. A run it finds missing is requested
+  from the worktree agent
 
 It returns a verdict per claim with the evidence behind it — file and line, or the command and
 its output — then what it read, and what it could not verify.
@@ -64,11 +65,15 @@ whole change. Where the worktree agent contests a finding with the code, read th
 yourself.
 
 Work that produces no commit — an investigation, a design question, the refutation of an
-opinion — gets no worktree: a subagent, or an agent started on the main checkout.
+opinion — gets no worktree, also when an Issue tracks it: a subagent, or an agent started on
+the main checkout.
 
 A question from the user that the work in flight does not answer — how something in the
 codebase works, what a library does, how others solve a problem — goes to a subagent as well,
 by default: the coordinator answers from what it brings back.
+
+An examiner runs on Opus; a subagent that investigates — reads and summarises, searches, looks
+something up — runs on Sonnet.
 
 ## Workflow
 
@@ -144,17 +149,19 @@ by default: the coordinator answers from what it brings back.
 
    An examiner does the reading at each checkpoint and brings back its case; the acceptance is
    the coordinator's. For the validated diff, take the snapshot below first and hand the
-   examiner that file. Answer each with an explicit acceptance, or a concrete instruction — what to change and
-   why — after which the agent comes back through the same checkpoint. Answer promptly: the
-   agent is idle until you do. The validated diff is uncommitted, and step 6 compares against
-   the one accepted, so it is saved as a file: snapshot the whole working tree — new files included —
-   through a throwaway index, so the worktree's own index stays untouched:
+   examiner that file. Answer each with an explicit acceptance, or a concrete instruction —
+   what to change and why — after which the agent comes back through the same checkpoint.
+   Answer promptly: the agent is idle until you do. The validated diff is uncommitted, and
+   step 6 compares against the one accepted, so it is saved as a file, taken again each time
+   the diff comes back through the checkpoint: snapshot the whole working tree — new files
+   included — through a throwaway index, so the worktree's own index stays untouched:
 
        GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> add -A
        GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> diff --cached \
-         "$(git -C <worktree-path> merge-base HEAD origin/main)" > <scratch>/accepted.diff
+         "$(git -C <worktree-path> merge-base HEAD origin/main)" > <scratch>/validated.diff
 
-   Step 6 takes the final tip's diff against the same merge-base and compares the two.
+   The snapshot of the diff that was accepted is the one step 6 compares the final tip's diff
+   against, from the same merge-base.
 6. **Try to refute the PR** — an agent's "done" is a claim to test, never a result to relay.
    Take nothing in the report on trust: the stance is to look for what is wrong with the work,
    and it passes only when that search comes up empty. An examiner makes the attempt — for a
@@ -183,7 +190,7 @@ by default: the coordinator answers from what it brings back.
    standing approval covers it. Keep every question still waiting on the user in one numbered
    list, repeated at the end of each report until answered.
 
-   A report is short: what changed since the last one, what the user has to decide or do, and
+   Every message to the user is short: what changed since the last one, what the user has to decide or do, and
    what is blocked on them. An agent's message is not relayed — only what it changes for the
    user. No report when nothing changed for them: an idle notice, an acknowledgement, a step
    that went as announced.
@@ -197,8 +204,9 @@ by default: the coordinator answers from what it brings back.
 The coordinator outlives its context window. Record in the session's persistent notes, as they
 happen: each standing instruction from the user in their own words with its date, each
 dispatched worktree with its Issue and PR, each merge hold and what lifts it, the state of
-every shared resource, and each examination's verdict with the tip it was made on. A user correction of how the coordinator works is recorded the moment it
-is given, before continuing.
+every shared resource, and each examination's verdict with what it was made on — the tip, or
+the plan or snapshot it read. A user correction of how the coordinator works is recorded the
+moment it is given, before continuing.
 
 ## Argument handling
 
