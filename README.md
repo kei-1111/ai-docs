@@ -75,7 +75,7 @@ A shared document must not name any other project-specific file, module, or conv
 ## Autonomous dispatch
 
 These documents presume the [Orca ADE](https://www.onorca.dev/) CLI on every host. `ship-issue`
-dispatches each Issue into its own Orca-managed worktree and launches the agent there, so
+dispatches each Issue that produces a commit into its own Orca-managed worktree and launches the agent there, so
 execution is monitored in the Orca app.
 
 ## Editing and updating

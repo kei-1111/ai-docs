@@ -18,7 +18,9 @@ way its brief says, and the chain stops at `implement-issue`'s coordinator check
 
 ## Workflow
 
-0. **Dispatch** — inside the Issue's dispatched worktree — on `<type>/#<N>`, or its
+0. **Dispatch** — an Issue whose work produces no commit is not dispatched and this chain
+   does not run for it (`.claude/rules/working-agreement.md` — Scope Of A Request). Otherwise:
+   inside the Issue's dispatched worktree — on `<type>/#<N>`, or its
    Orca-sanitized form (`<type>-<N>`) renamed first with `git branch -m '<type>/#<N>'` —
    run the chain here; the sanitized name must never survive into commits or the PR.
    Anywhere else, hand the Issue to its own Orca-managed worktree instead of implementing

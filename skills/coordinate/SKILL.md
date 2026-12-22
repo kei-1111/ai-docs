@@ -78,9 +78,9 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
 
 1. **Intake** — classify each request by `.claude/rules/working-agreement.md` — Scope Of A
    Request. Work that becomes an Issue goes through `create-issue`, whose hand-off dispatches
-   it; the coordinator never implements on its own checkout.
-2. **Dispatch** — every Issue is implemented by its own agent in its own Orca worktree, started
-   from this session. The create command, the branch rename, and the delivery check are
+   it when it produces a commit; the coordinator never implements on its own checkout.
+2. **Dispatch** — every Issue that produces a commit is implemented by its own agent in its own
+   Orca worktree, started from this session. The create command, the branch rename, and the delivery check are
    canonical in `ship-issue` — Dispatch (step 0), with its `coordinated` prompt; run them from
    the main checkout and keep the worktree path and the agent's terminal handle from the
    create response. From then on the
