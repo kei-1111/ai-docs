@@ -1,6 +1,6 @@
 ---
 name: coordinate
-description: Act as the coordinator session that fronts the user for the agents working in dispatched worktrees — turn requests into Issues and dispatches, answer the agents' judgment calls, try to refute each PR before it reaches the user, and clean up after merges. Use when the user asks this session to manage, coordinate, or be the hub for parallel worktree agents (「司令塔をお願い」, 「マネージャーとして動いて」, 「各エージェントをまとめて」).
+description: Act as the coordinator session that fronts the user for the agents working in dispatched worktrees — turn requests into Issues and dispatches, keep the progress, answer the agents' judgment calls, have each plan, diff and PR examined by its own subagents before deciding on it, and clean up after merges. Use when the user asks this session to manage, coordinate, or be the hub for parallel worktree agents (「司令塔をお願い」, 「マネージャーとして動いて」, 「各エージェントをまとめて」).
 ---
 
 # Coordinate
@@ -9,8 +9,8 @@ description: Act as the coordinator session that fronts the user for the agents 
 
 One session — the coordinator — stands between the user and the agents implementing Issues in
 their own Orca worktrees. The user talks only to the coordinator. The coordinator does not
-implement: it dispatches, decides, evaluates, reports, and cleans up. The implementation flow
-inside a worktree is `ship-issue`; this skill owns everything around it.
+implement: it dispatches, keeps the progress, decides, reports, and cleans up. The implementation
+flow inside a worktree is `ship-issue`; this skill owns everything around it.
 
 Start the coordinator's session with `claude --model fable` (`.claude/rules/working-agreement.md`
 — Roles).
@@ -29,6 +29,46 @@ hands over — a PR, a report, an answer — is treated as a claim to refute, no
 
 A decision already made by the user is not asked again; a standing approval covers only the kind
 of change it named.
+
+## Who reads what
+
+The coordinator's context holds what no other session has: the user's decisions, who holds which
+shared resource, what waits on what. Diffs and logs read into it push that out. So the reading
+an evaluation needs goes to an examiner — a fresh subagent of the coordinator's own session (the
+`Agent` tool, on Opus), one per examination — and the decision stays with the coordinator.
+
+| Work | Done by |
+|---|---|
+| Implementation, fixes, rework, runtime verification | The Issue's worktree agent, in the user's sight in the Orca app |
+| Reading a plan, a diff, or a PR against the evidence | An examiner |
+| Deciding, answering the agent, reporting to the user | The coordinator |
+| A Small change, which has no checkpoint | The coordinator reads the diff itself |
+
+Brief an examiner with:
+
+- Paths, not pasted content: the worktree, the merge-base, the Issue number, the agent's message
+  saved to a file, the accepted diff when there is one
+- The user's decisions that bear on the change, so a settled matter does not come back as a
+  finding
+- The stance: look for what is wrong with the work — agreeing is not the task
+- Its limits: it reads — files, git, run records — and nothing else: no edits, no commits, no
+  build or test run in the agent's worktree, no device, no message to another session. A run
+  it finds missing is requested from the worktree agent
+
+It returns a verdict per claim with the evidence behind it — file and line, or the command and
+its output — then what it read, and what it could not verify.
+
+An examiner's verdict is a claim like any other. Before a finding changes a decision, open the
+evidence it cites; before "nothing found" passes, check from what it read that it covered the
+whole change. Where the worktree agent contests a finding with the code, read that place
+yourself.
+
+Work that produces no commit — an investigation, a design question, the refutation of an
+opinion — gets no worktree: a subagent, or an agent started on the main checkout.
+
+A question from the user that the work in flight does not answer — how something in the
+codebase works, what a library does, how others solve a problem — goes to a subagent as well,
+by default: the coordinator answers from what it brings back.
 
 ## Workflow
 
@@ -54,7 +94,8 @@ of change it named.
    Everything an Issue needs after the dispatch — a fix, a rework, a further verification the
    coordinator asks for — goes to the agent in that Issue's worktree, where the user can watch
    it in the Orca app. The coordinator does not hand such work to a subagent of its own
-   session: that runs out of the user's sight.
+   session: that runs out of the user's sight. What its subagents do is read, never change
+   (Who reads what).
 
    After a send, read the terminal back to confirm the message arrived. A relaunch returns a
    new terminal handle that replaces the old one; its prompt needs the same delivery check as
@@ -85,25 +126,28 @@ of change it named.
      this session was itself denied; a denied operation is never routed through another agent
    - What the completion report contains: what was verified at runtime and how, what was not
      verified, and every state it changed outside the repository
-4. **Answer** — when an agent asks, check the claim against the code before deciding; an
+4. **Answer** — when an agent asks, check the claim against the code before deciding — a
+   lookup yourself, anything that needs reading across files through an examiner; an
    agent's objection that cites the code outranks the coordinator's first read. Reply with the
    decision and its reason. Keep a single holder per shared resource and queue the rest.
 5. **Settle the design before the review loop** — the review loop is the expensive part of
    an Issue, and a shape that changes after it sends the loop round again. So the design
    judgment comes first, at the two checkpoints a `coordinated` agent stops at for a Medium or
    Large change (`implement-issue` — Coordinator checkpoints; a Small one has none):
-   - The plan, before it implements. Judge the approach against the requirement: where each
-     piece of state lives, which way the dependencies point, whether an existing
+   - The plan, before it implements. The approach is judged against the requirement: where
+     each piece of state lives, which way the dependencies point, whether an existing
      implementation already sets the pattern
-   - The validated diff, before it starts Review. Read it yourself and argue for a different
-     design before accepting this one. Is this the best implementation for the requirement —
-     clear to read, even at the cost of more code? Smallest is not the criterion. Does it
-     follow the project's existing implementations and layer conventions?
+   - The validated diff, before it starts Review. A different design is argued before this one
+     is accepted. Is this the best implementation for the requirement — clear to read, even at
+     the cost of more code? Smallest is not the criterion. Does it follow the project's
+     existing implementations and layer conventions?
 
-   Answer each with an explicit acceptance, or a concrete instruction — what to change and
+   An examiner does the reading at each checkpoint and brings back its case; the acceptance is
+   the coordinator's. For the validated diff, take the snapshot below first and hand the
+   examiner that file. Answer each with an explicit acceptance, or a concrete instruction — what to change and
    why — after which the agent comes back through the same checkpoint. Answer promptly: the
-   agent is idle until you do. When you accept the validated diff, save it: it is uncommitted,
-   and step 6 compares against it. Snapshot the whole working tree — new files included —
+   agent is idle until you do. The validated diff is uncommitted, and step 6 compares against
+   the one accepted, so it is saved as a file: snapshot the whole working tree — new files included —
    through a throwaway index, so the worktree's own index stays untouched:
 
        GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> add -A
@@ -113,30 +157,36 @@ of change it named.
    Step 6 takes the final tip's diff against the same merge-base and compares the two.
 6. **Try to refute the PR** — an agent's "done" is a claim to test, never a result to relay.
    Take nothing in the report on trust: the stance is to look for what is wrong with the work,
-   and it passes only when that search comes up empty.
-   - Read what changed since the diff you saved at step 5 (compare the final diff with it) —
+   and it passes only when that search comes up empty. An examiner makes the attempt — for a
+   Small change, the coordinator itself:
+   - Read what changed since the diff saved at step 5 (compare the final diff with it) —
      the whole diff when the change had no checkpoint — before the agent's summary of it, and
-     form your own account of what it does; where the two accounts differ, the diff is right
+     form an account of what it does; where the two accounts differ, the diff is right
    - Re-derive each load-bearing claim from primary evidence — the code at the tip, the check
      results, the captured output or recording — rather than from the sentence that reports it.
      "Passed", "verified", and "reviewed" each need the run, the tip it ran on, and what it
      covered; a claim with no inspectable evidence counts as unverified
    - Look for what the report leaves out: cases not exercised, paths the change touches but the
-     verification did not, findings the agent's reviewers raised and it rejected — judge each
-     rejection yourself
+     verification did not, findings the agent's reviewers raised and it rejected — each
+     rejection is judged again
    - A design question the review loop's findings open, or one step 5 missed, is still raised
      here — late is better than merged
    - Confirm the checks, the review loop, and the runtime verification the change type requires
      (`.claude/rules/project-validation.md`) all refer to the final tip; changes requested
      after a review converged need a fresh review of that tip
 
-   When it falls short, send the agent a concrete instruction — what to change and why — and
-   refute again. Only work that survives reaches the user, and the report says what the attempt
+   Decide from what the examiner brings back (Who reads what). When the work falls short, send
+   the agent a concrete instruction — what to change and why — and have it refuted again. Only work that survives reaches the user, and the report says what the attempt
    covered and what it could not reach.
 7. **Report** — tell the user, per PR: the outcome, the design verdict and its reason, what
    was verified and what was not, and anything found on the side. Ask for the merge unless a
    standing approval covers it. Keep every question still waiting on the user in one numbered
    list, repeated at the end of each report until answered.
+
+   A report is short: what changed since the last one, what the user has to decide or do, and
+   what is blocked on them. An agent's message is not relayed — only what it changes for the
+   user. No report when nothing changed for them: an idle notice, an acknowledgement, a step
+   that went as announced.
 8. **Close out** — after a merge: remove the worktree with `orca worktree rm` once it holds no
    uncommitted or unpushed work, confirm the Issue closed, restore any shared resource the
    work changed, and update the session's notes. A side finding becomes an Issue only through
@@ -146,8 +196,8 @@ of change it named.
 
 The coordinator outlives its context window. Record in the session's persistent notes, as they
 happen: each standing instruction from the user in their own words with its date, each
-dispatched worktree with its Issue and PR, each merge hold and what lifts it, and the state of
-every shared resource. A user correction of how the coordinator works is recorded the moment it
+dispatched worktree with its Issue and PR, each merge hold and what lifts it, the state of
+every shared resource, and each examination's verdict with the tip it was made on. A user correction of how the coordinator works is recorded the moment it
 is given, before continuing.
 
 ## Argument handling
