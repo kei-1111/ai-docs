@@ -51,7 +51,8 @@ written beneath them.
    question (`AskUserQuestion`) instead of prose, so it costs one click to answer
    — never ask again once the user has already asked for the implementation. Stop with the
    report instead when the user asked to only record the issue (記録だけ / "file it for
-   later") or for backlog or checklist batches
+   later"), for backlog or checklist batches, or when the Issue's work produces no commit
+   (`.claude/rules/working-agreement.md` — Scope Of A Request)
 
 ## Argument handling
 

@@ -72,8 +72,7 @@ A question from the user that the work in flight does not answer — how somethi
 codebase works, what a library does, how others solve a problem — goes to a subagent as well,
 by default: the coordinator answers from what it brings back.
 
-An examiner runs on Opus; a subagent that investigates — reads and summarises, searches, looks
-something up — runs on Sonnet.
+Which model a subagent runs on is canonical in `.claude/rules/working-agreement.md` — Roles.
 
 ## Workflow
 

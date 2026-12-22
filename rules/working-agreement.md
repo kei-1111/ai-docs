@@ -37,7 +37,7 @@ never entry points. Executor model ids are pinned in the harness scripts only.
 
 - An executor run starts with no memory of the session: what it needs arrives in the brief or prompt, on top of `AGENTS.md`, which both Codex and Gemini auto-load. Gemini runs read-only and cannot run commands, so its harness writes out what it needs from git.
 - Run only one implementation lane at a time in a working tree.
-- Claude models: the `coordinate` session runs on Fable, each dispatched worktree's orchestrator on Opus, and the Claude subagents on Opus — except the `codex-implementer` shim, which only relays to Codex, and a subagent that only investigates (reads, searches, summarises), which run on Sonnet.
+- Claude models: the `coordinate` session runs on Fable, each dispatched worktree's orchestrator on Opus, and the Claude subagents on Opus — except the `codex-implementer` shim, which only relays to Codex, and a subagent that only investigates (reads, searches, summarises), which run on Sonnet; a subagent that examines a plan, a diff or a PR stays on Opus.
 
 ## Before Editing
 
@@ -76,7 +76,7 @@ These rules govern every written output — rules, skills, documents, Issue and 
 
 ## Scope Of A Request
 
-- Filing an issue defaults to continuing into the dispatched autonomous flow (`ship-issue` — Dispatch): the work starts in its own dispatched worktree, never on the current checkout's branch. Stop after the completion report instead when the user asks to only record the issue, or for backlog or checklist batches.
+- Filing an issue defaults to continuing into the dispatched autonomous flow (`ship-issue` — Dispatch): the work starts in its own dispatched worktree, never on the current checkout's branch. Stop after the completion report instead when the user asks to only record the issue, or for backlog or checklist batches. An Issue whose work produces no commit — an investigation, a design question — is not dispatched: a subagent or an agent on the main checkout does it.
 - Asking for an opinion is not a signal to start implementing; consultative phrasing requests an opinion, not execution.
 - A problem report or wish phrased as 「〜したい」 defaults to confirming whether to file an Issue, not to starting the implementation.
 - A consultation ends when the user settles the question it was about: that answer is the go-ahead. Continue from it into filing the Issue and the dispatched flow instead of asking for a separate confirmation on top of a decision already made.
