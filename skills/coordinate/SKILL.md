@@ -41,8 +41,19 @@ an evaluation needs goes to an examiner — a fresh subagent of the coordinator'
 |---|---|
 | Implementation, fixes, rework, runtime verification | The Issue's worktree agent, in the user's sight in the Orca app |
 | Reading a plan, a diff, or a PR against the evidence | An examiner |
-| Deciding, answering the agent, reporting to the user | The coordinator |
+| Questioning the examiner's report, deciding, answering the agent, reporting to the user | The coordinator |
 | A Small change, which has no checkpoint | The coordinator reads the diff itself |
+
+A plan is examined like a diff, and before the implementation it describes: an agent's plan
+checkpoint goes to an examiner, and the agent holds the planned work until the result is back.
+The coordinator never approves a design on its own reading of it. An examiner of a plan looks
+for the sequences in which the design breaks and for a simpler form that would cover the same
+cases. A migration to an already decided pattern needs no design examination unless something
+in the plan does not fit the pattern.
+
+The coordinator's part in an examination is the report, not the material: ask what a claim
+rests on, what the examiner did not look at, and whether a finding follows from a decision the
+user has already made — then decide what the agent changes.
 
 Brief an examiner with:
 
