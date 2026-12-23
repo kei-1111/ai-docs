@@ -52,7 +52,11 @@ way its brief says, and the chain stops at `implement-issue`'s coordinator check
 4. **Create PR** — run `create-pr`; a deviation from the Issue is already in the Issue body
    (`.claude/rules/git-workflow.md` — Issues), so the PR Summary names it in one sentence and
    the report does not repeat it
-5. **Report** — one consolidated report, in three parts:
+5. **Report** — one consolidated report, in three parts. Started with `coordinated`, only the
+   text part exists and it is the completion message to the coordinator: the PR body already
+   carries the evidence (what ran on which head, what was not verified), the changed or deleted
+   existing tests, and deviations from the Issue, so the message adds what the PR does not say —
+   the findings rejected, one line each — and no HTML report is rendered or attached:
    - Text: open with a prose overview of what was changed and why, then changed files,
      validation results, review rounds with fixed/rejected findings, docs updated,
      commits created, and the PR URL

@@ -94,7 +94,7 @@ These rules govern every written output — rules, skills, documents, Issue and 
 ## Before Handing Off
 
 - Verify before asserting: check API existence and behavior against the resolved dependency version or official sources; confirm the running build actually contains the change before diagnosing from runtime observations; distinguish live data from fallbacks before declaring end-to-end success; separate observation from speculation when reporting.
-- Run the narrowest relevant validation, expanding to broader checks for cross-module or release-impacting changes. Narrowest applies to validation commands only — review depth never scales down: the review loop runs until a round yields no actionable findings.
+- Run the narrowest relevant validation, expanding to broader checks for cross-module or release-impacting changes. Narrowest applies to validation commands only — review depth never scales down: the review loop runs until a round yields no finding that must be fixed (a defect, a broken rule, a claim the change does not back).
 
 ## Safety And Maintenance
 

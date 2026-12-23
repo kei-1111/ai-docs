@@ -35,18 +35,25 @@ created by `ship-issue`'s dispatch step.
    red-green-refactor workflow instead of implementing first and testing after
 6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`. With
    `coordinated`, a Medium or Large validated diff is a checkpoint (see below)
-7. **Review** — the same loop at every change size, ending only when a round produces zero
-   actionable findings. Every round runs three lanes in parallel on the same diff, kept
-   independent: the independent review lane (`rules-reviewer` and `code-reviewer`),
-   `codex-review`, and `gemini-review`. A lane that fails (CLI missing, quota exhausted, empty
-   output) is reported as missing, never read as "no findings", and a round with a missing
-   lane never ends the loop: re-run that lane once it can run, or ask the user whether to close
-   without it. For a GPT-implemented change,
-   Claude and Gemini are the cross-model checks; a Codex review of Codex-written code is a
-   separate-session self-review — weigh it accordingly. Per round: fix verified findings and
-   re-validate, record rejected ones with their verification result, and put judgment calls to
-   the user. When findings stop converging across rounds, stop and consult instead of looping
-   further
+7. **Review** — the same loop at every change size, ending when a round produces no finding
+   that must be fixed: a defect, a broken rule, or a claim the change does not back. What the
+   last round leaves below that line is fixed or declined with one line each, without another
+   round — a reviewer asked to review always finds something, and fixing all of it does not
+   converge.
+   - Rounds: the independent review lane (`rules-reviewer` and `code-reviewer`) runs every
+     round, kept independent. The first round reads the whole diff; a later round reads what
+     changed since the previous one and what those changes touch.
+   - `codex-review` and `gemini-review` run once, on the head the Claude rounds converged on.
+     A lane that fails (CLI missing, quota exhausted, empty output) is reported as missing,
+     never read as "no findings", and never waited for: say so, go on, and fold its review in
+     when it runs — in the PR when one is open. For a GPT-implemented change, Claude and Gemini
+     are the cross-model checks; a Codex review of Codex-written code is a separate-session
+     self-review — weigh it accordingly.
+   - Per round: fix verified findings and re-validate, record rejected ones with their
+     verification result, and put judgment calls to the user.
+   - A must-fix finding still present in the third round means the design is in question, not
+     the wording: stop and consult — with `coordinated`, the coordinator — instead of looping
+     further
 8. **Report** — as text: open with a prose overview of what was changed and why, then changed
    files, validation results, review rounds with fixed/rejected findings, and any deviation
    from the Issue with its reason. The HTML report belongs to the outermost `ship-issue`

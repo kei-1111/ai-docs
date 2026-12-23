@@ -127,6 +127,9 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    Before dispatching, check
    that the new Issue does not edit the same files as a worktree still in flight; when it
    does, order the two or tell both agents which one merges `main` second.
+   Keep three to five worktree agents implementing at once: beyond that the shared machine, the
+   shared verification devices, and the coordinator's own attention to each checkpoint are what
+   run out, not the agents.
 3. **Brief the agent** — right after the dispatch, send the worktree agent what the Issue does
    not carry; a `coordinated` agent holds its planning until this arrives:
    - The coordinator is its only point of contact. Every question, block, checkpoint, and
