@@ -31,6 +31,7 @@ never entry points. Executor model ids are pinned in the harness scripts only.
 | Implementation — the default once the plan is settled | GPT | `codex-implementer` agent (procedure: `codex-implement` skill) |
 | Implementation that needs judgment while typing (architecture, UI aesthetics), or when the Codex CLI is unavailable | Claude | `implementer` agent, or direct edits for a Small change |
 | Independent review | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
+| Refuting a plan, a diff, a PR, a claim, or an opinion before relying on it | Claude | `examiner` agent |
 | Cross-model review — project conventions | GPT | `codex-review` skill |
 | Cross-model review — bug-hunting recall | Gemini | `gemini-review` skill |
 | Second opinion | GPT and Gemini | `second-opinion` skill |

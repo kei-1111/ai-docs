@@ -68,7 +68,7 @@ consuming repository provides:
 - Principle documents (fixed names, optional, defined by each project): `docs/PRODUCT.md` —
   what the product is and its product principles; `docs/DESIGN.md` — design principles;
   `docs/SECURITY.md` — threat model. When present, `implement-issue` reads the ones relevant
-  to a change before planning, and `rules-reviewer` and `code-reviewer` judge
+  to a change before planning, and `examiner`, `rules-reviewer` and `code-reviewer` judge
   against them
 - Project rule overlays (`*.project.md`) for seams of the rule cores — commit scopes,
   test-suite mapping, hooks, project invariants
