@@ -1,6 +1,6 @@
 ---
 name: implement-issue
-description: Internal step of the ship-issue chain — implement a GitHub Issue on the current branch, from reading the issue to a validated working-tree change reviewed until no findings remain. Invoked from ship-issue, never directly.
+description: Internal step of the ship-issue chain — implement a GitHub Issue on the current branch, from reading the issue to a validated working-tree change reviewed until no finding that must be fixed remains. Invoked from ship-issue, never directly.
 user-invocable: false
 ---
 
@@ -50,7 +50,8 @@ created by `ship-issue`'s dispatch step.
      never read as "no findings", and never waited for: say so, go on, and fold its review in
      when it runs — in the PR when one is open. For a GPT-implemented change, Claude and Gemini
      are the cross-model checks; a Codex review of Codex-written code is a separate-session
-     self-review — weigh it accordingly.
+     self-review — weigh it accordingly. A fix made for one of their findings is read by Claude
+     — its diff, with what it touches — before the loop ends; they do not run again.
    - Per round: fix verified findings and re-validate, record rejected ones with their
      verification result, and put judgment calls to the user.
    - A must-fix finding still present in the third round means the design is in question, not

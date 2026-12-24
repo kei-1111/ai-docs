@@ -16,7 +16,7 @@ Look for what is wrong with the material — agreeing is not the task; it passes
 
 ## Procedure
 
-1. Read the material in full, then the project's rules for the touched areas (`scripts/list_matching_rules.sh`), its architecture documents, and the principle documents it bears on when they exist (`docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`).
+1. Read the material in full, then the project's rules for the touched areas (`scripts/list_matching_rules.sh`, run inside the worktree or checkout under examination, so the rules are that branch's), its architecture documents, and the principle documents it bears on when they exist (`docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`).
 2. Verify each load-bearing claim against primary evidence: the code at the stated commit, the resolved library sources or official documentation, command output. Tag each statement `[read]` (seen) or `[inferred]` (your reasoning).
 3. Exceptions: list every exception, named exclusion, suppression, special case, and workaround the material adds or keeps. For each, ask whether the mechanism producing it is at fault; show the shape that needs no exception, or say what the exception is pinned to.
 4. Whole-codebase view: how does the codebase solve the same problem elsewhere (cite examples)? Would you choose this shape designing from scratch? Where not, describe the better shape and whether it fits the Issue's scope.
