@@ -46,11 +46,14 @@ never entry points. Executor model ids are pinned in the harness scripts only.
 
 ## While Editing
 
-- Make the smallest coherent change that satisfies the request.
+- Choose the design from the whole, not the spot: before settling a change, look at how the rest of the codebase solves the same problem and at the whole the change becomes part of, and prefer the shape you would choose designing it from scratch with that knowledge. When that shape widens the scope beyond the Issue, show it and ask.
+- Make the smallest coherent change that reaches the chosen design: smallest governs the diff, never the choice of design.
+- Choose the best: among the designs and names considered, take the one that is best for the code, its readers, and its behavior, and build that one. The effort it takes is never a reason to choose a lesser one.
 - Follow existing module boundaries and naming before introducing a new abstraction.
 - Name types by their essential behavior, not incidental context such as where a value comes from.
 - When a container API knows a slot's type, pass it through generics instead of leaving is-checks or casts to callers.
 - Never bend a component's meaning to satisfy a rule's classification; when code and a rule disagree, revisit the rule's definition instead.
+- Treat an exception — a named exclusion or allowlist entry, a suppression, a special-case branch, a workaround, something kept for now — as a sign that the rule or structure producing it is wrong. First look for the shape that needs no exception; keep one only when that shape was sought and is worse, and state what the exception is pinned to.
 - Keep refactors separate from behavior changes unless the refactor is required.
 - Before a large structural refactor — extracting shared layouts, introducing a new file-organization scheme — codify the file-split, naming, and visibility rules first, then implement or delegate against them.
 - Do not edit generated files or build output.
@@ -95,6 +98,7 @@ These rules govern every written output — rules, skills, documents, Issue and 
 
 - Verify before asserting: check API existence and behavior against the resolved dependency version or official sources; confirm the running build actually contains the change before diagnosing from runtime observations; distinguish live data from fallbacks before declaring end-to-end success; separate observation from speculation when reporting.
 - Run the narrowest relevant validation, expanding to broader checks for cross-module or release-impacting changes. Narrowest applies to validation commands only — review depth never scales down: the review loop runs until a round yields no finding that must be fixed (a defect, a broken rule, a claim the change does not back).
+- Review every change for the While Editing principles as well as for defects: list each exception it adds or keeps and what that exception is pinned to, and compare its shape with how the rest of the codebase solves the same problem.
 
 ## Safety And Maintenance
 
