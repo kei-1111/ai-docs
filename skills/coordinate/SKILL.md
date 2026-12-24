@@ -27,15 +27,18 @@ hands over — a PR, a report, an answer — is treated as a claim to refute, no
 | Filing an Issue, merging a PR, anything that spends money or leaves the repository | User, unless they granted a standing approval for that kind of change |
 | Adding a guardrail | User (`.claude/rules/working-agreement.md` — While Editing) |
 
-A decision already made by the user is not asked again; a standing approval covers only the kind
+A design question is settled against the user's stated principles — their standing instructions
+and the project's principle documents — before it is asked; only what those leave open goes to
+the user. A decision already made by the user is not asked again; a standing approval covers only the kind
 of change it named.
 
 ## Who reads what
 
 The coordinator's context holds what no other session has: the user's decisions, who holds which
 shared resource, what waits on what. Diffs and logs read into it push that out. So the reading
-an evaluation needs goes to an examiner — a fresh subagent of the coordinator's own session (the
-`Agent` tool), one per examination — and the decision stays with the coordinator.
+an evaluation needs goes to an examiner — the `examiner` agent, started from the coordinator's
+own session (the `Agent` tool), one per examination — and the decision stays with the
+coordinator.
 
 | Work | Done by |
 |---|---|
@@ -46,29 +49,24 @@ an evaluation needs goes to an examiner — a fresh subagent of the coordinator'
 
 A plan is examined like a diff, and before the implementation it describes: an agent's plan
 checkpoint goes to an examiner, and the agent holds the planned work until the result is back.
-The coordinator never approves a design on its own reading of it. An examiner of a plan looks
-for the sequences in which the design breaks and for a simpler form that would cover the same
-cases. A migration to an already decided pattern needs no design examination unless something
+The coordinator never approves a design on its own reading of it. A migration to an already decided pattern needs no design examination unless something
 in the plan does not fit the pattern.
 
 The coordinator's part in an examination is the report, not the material: ask what a claim
 rests on, what the examiner did not look at, and whether a finding follows from a decision the
 user has already made — then decide what the agent changes.
 
-Brief an examiner with:
+The examiner's stance, limits, and report shape are canonical in its agent file. Brief it with:
 
 - Paths, not pasted content: the worktree, the merge-base, the Issue number, the agent's message
-  saved to a file, the snapshot of the validated diff when there is one
+  saved to a file, the snapshot of the validated diff when there is one, and where to write
+  the report
+- Which examination it is — a plan, a validated diff, or a PR — with that checkpoint's
+  questions (steps 5 and 6)
 - The user's decisions that bear on the change, so a settled matter does not come back as a
   finding
-- The stance: look for what is wrong with the work — agreeing is not the task
-- Its limits: it reads — files, git, the Issue and the PR through `gh`, the plan Artifact, run
-  records — and changes nothing: no edits, no commits, no build or test run in the agent's
-  worktree, no device, no message to another session. A run it finds missing is requested
-  from the worktree agent
 
-It returns a verdict per claim with the evidence behind it — file and line, or the command and
-its output — then what it read, and what it could not verify.
+A run the report lists as not made is requested from the worktree agent.
 
 An examiner's verdict is a claim like any other. Before a finding changes a decision, open the
 evidence it cites; before "nothing found" passes, check from what it read that it covered the
@@ -126,7 +124,9 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
 
    Before dispatching, check
    that the new Issue does not edit the same files as a worktree still in flight; when it
-   does, order the two or tell both agents which one merges `main` second.
+   does, order the two or tell both agents which one merges `main` second. A whole-codebase
+rename merges after the PRs whose runtime-verification record is bound to their head commit,
+and its script redoes the rename on the new `main`.
    Keep three to five worktree agents implementing at once: beyond that the shared machine, the
    shared verification devices, and the coordinator's own attention to each checkpoint are what
    run out, not the agents.
@@ -139,7 +139,8 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
      asks the user (no `AskUserQuestion`) and never leaves a question in its terminal for the
      user to find
    - Shared resources (a test device, an emulator, a port) and the turn it has on them, with
-     what it must leave as found
+     what it must leave as found, and that it tells the coordinator before retaking one it
+     released
    - Operations it must not perform — whatever the user reserved for themselves, and anything
      this session was itself denied; a denied operation is never routed through another agent
    - What the completion report contains: what was verified at runtime and how, what was not
@@ -147,7 +148,8 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
 4. **Answer** — when an agent asks, check the claim against the code before deciding — a
    lookup yourself, anything that needs reading across files through an examiner; an
    agent's objection that cites the code outranks the coordinator's first read. Reply with the
-   decision and its reason. Keep a single holder per shared resource and queue the rest.
+   decision and its reason. Keep a single holder per shared resource and queue the rest; before
+   handing over a device, check that nothing runs on it and who holds it now.
 5. **Settle the design before the review loop** — the review loop is the expensive part of
    an Issue, and a shape that changes after it sends the loop round again. So the design
    judgment comes first, at the two checkpoints a `coordinated` agent stops at for a Medium or
