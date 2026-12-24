@@ -21,7 +21,9 @@ created by `ship-issue`'s dispatch step.
 1. **Fetch the issue** — `gh issue view <N>` for the title, body, and type
 2. **Investigate impact** — locate the affected modules/files and every usage of what will change;
    read the nearest analogous implementation
-3. **Read conventions** — the applicable `.claude/rules/*.md` (via `scripts/list_matching_rules.sh`) and the docs applicable to the touched areas
+3. **Read conventions** — the applicable `.claude/rules/*.md` (via `scripts/list_matching_rules.sh`) and the docs applicable to the touched areas, including the
+   principle documents relevant to the change when the project defines them (`docs/PRODUCT.md`,
+   `docs/DESIGN.md`, `docs/SECURITY.md`)
 4. **Plan** — settle target files, approach, validation, and the change size (see below) before
    editing, then present the plan and continue straight from it, still asking where the Issue
    leaves something genuinely unsettled: a short prose summary for Small/Medium;

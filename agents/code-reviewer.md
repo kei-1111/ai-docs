@@ -17,7 +17,7 @@ Review code changes the way a careful human reviewer would: does this code do wh
 ## Procedure
 
 1. Collect the diff and read every changed file in full — judge in context, not from hunks.
-2. Trace the behavior the change intends (use the Issue or plan context when the caller provides it) and hunt for the ways it fails: wrong logic, missed edge cases (empty/null/boundary/cancellation), broken caller expectations, silent failure.
+2. Trace the behavior the change intends (use the Issue or plan context when the caller provides it, and the principle documents it bears on when they exist — `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`) and hunt for the ways it fails: wrong logic, missed edge cases (empty/null/boundary/cancellation), broken caller expectations, silent failure.
 3. Verify each suspected defect against the actual code before reporting — a finding must name the concrete input or state that triggers it.
 
 ## Report
