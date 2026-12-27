@@ -14,7 +14,7 @@ without stopping for sign-off, because the PR is where the finished work is read
 decision no default can settle — a judgment call the review loop surfaces — and put that question
 to the user directly. Started with `coordinated`, the chain belongs to a coordinator session
 (`coordinate`): that question, any block, and the final report go to the coordinator instead, the
-way its brief says, and the chain stops at `implement-issue`'s coordinator checkpoints.
+way its brief says, and the chain waits where `implement-issue` — Coordinator checkpoints says.
 
 ## Workflow
 

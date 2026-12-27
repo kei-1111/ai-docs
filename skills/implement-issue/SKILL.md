@@ -75,16 +75,16 @@ Classify during Plan; when in doubt, pick the larger tier. The user's explicit o
 ## Coordinator checkpoints
 
 With `coordinated`, a coordinator session (`coordinate`) dispatched this worktree. Planning waits
-for its brief, which names the session to report to and how. A Medium or Large change then stops
-twice and sends the coordinator a checkpoint message:
+for its brief, which names the session to report to and how. A Medium or Large change then sends
+the coordinator two checkpoint messages:
 
 | Checkpoint | Sent | Continues with |
 |---|---|---|
 | Plan — after step 4 | Approach, where each piece of state lives, files touched; for a Large change, the plan Artifact's link | Implement |
-| Validated diff — after step 6 | What changed and why this shape, on which validation it stands | Review — or straight to Report under `no-review` |
+| Validated diff — after step 6 | What changed and why this shape, on which validation it stands, and the saved diff (its path and tree id: `coordinate`, step 5) | Review, without waiting — or straight to Report under `no-review` |
 
-Work continues only on the coordinator's explicit acceptance. A change request is carried out,
-re-validated where code changed, and sent back through the same checkpoint. A Small change has
+Implementation starts only on the coordinator's explicit acceptance of the plan, and the PR is
+opened only on that of the validated diff. A change request is carried out, re-validated where code changed, and sent back through the same checkpoint. A Small change has
 no checkpoint.
 
 ## Notes
