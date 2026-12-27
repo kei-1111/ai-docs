@@ -86,8 +86,9 @@ execution is monitored in the Orca app.
 ## Editing and updating
 
 The canonical copy lives here — never edit the files through a consumer's symlinks without
-pushing from the submodule. The flow is: commit and push in this repository (directly or via
-the submodule checkout), then in each consumer run `git submodule update --remote ai-docs/shared`
+pushing from the submodule. The flow is: commit on `main` and push it in this repository
+(directly or via the submodule checkout) — a change here gets no Issue, branch, or pull request,
+whatever the consumer's own Git rules say about its `main` — then in each consumer run `git submodule update --remote ai-docs/shared`
 and commit the pin bump. When the update adds or removes skills, agents, rules, or scripts,
 also re-run `ai-docs/shared/install.sh --claude [--codex]`: it lays the new links and removes
 the ones into the shared directory that no longer apply. Consumers pin a commit, so an upstream
