@@ -12,3 +12,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/check_structure.sh
       - run: tests/gemini_harness_test.sh
+      - run: tests/list_added_comments_test.sh
