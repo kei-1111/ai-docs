@@ -40,7 +40,7 @@ if [ -n "$pr" ]; then
   changed=$(gh pr diff "$pr" --name-only) || die "gh pr diff $pr --name-only failed"
 elif [ -n "$(git status --porcelain)" ]; then
   target_desc="the uncommitted working-tree changes (read in full every untracked file listed in $ctx/untracked.txt)"
-  git diff HEAD > "$ctx/target.diff" || die 'git diff HEAD failed'
+  git diff --submodule=diff HEAD > "$ctx/target.diff" || die 'git diff HEAD failed'
   git ls-files --others --exclude-standard > "$ctx/untracked.txt"
   changed=$(
     git diff HEAD --name-only
@@ -49,7 +49,7 @@ elif [ -n "$(git status --porcelain)" ]; then
 else
   git fetch origin main -q || die 'git fetch origin main failed'
   target_desc='the current branch vs origin/main'
-  git diff origin/main...HEAD > "$ctx/target.diff" || die 'git diff origin/main...HEAD failed'
+  git diff --submodule=diff origin/main...HEAD > "$ctx/target.diff" || die 'git diff origin/main...HEAD failed'
   changed=$(git diff origin/main...HEAD --name-only)
 fi
 [ -n "$changed" ] || die 'nothing to review for the chosen target'
