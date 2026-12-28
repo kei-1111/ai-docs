@@ -110,3 +110,5 @@ invariants — skill and agent frontmatter, resolvable internal symlinks, and ex
 scripts.
 `tests/gemini_harness_test.sh`, also run by CI, drives the Gemini harness against a stub `agy`.
 `tests/list_added_comments_test.sh`, also run by CI, checks the added-comment scan per language.
+`tests/review_target_test.sh`, also run by CI, checks what the Codex and Gemini review harnesses take as
+their target.

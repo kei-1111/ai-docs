@@ -13,3 +13,4 @@ jobs:
       - run: scripts/check_structure.sh
       - run: tests/gemini_harness_test.sh
       - run: tests/list_added_comments_test.sh
+      - run: tests/review_target_test.sh

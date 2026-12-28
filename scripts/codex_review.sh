@@ -22,26 +22,37 @@ while [ $# -gt 0 ]; do
 done
 
 # --- Determine the target and its changed files -------------------------------
+git() { command git -c core.quotePath=false "$@"; }
 pr_files_unknown=0
 if [ -n "$pr" ]; then
   target_desc="PR #$pr — inspect it yourself with: gh pr view $pr, gh pr diff $pr"
   changed=$(gh pr diff "$pr" --name-only 2>/dev/null) ||
     { echo 'WARNING: gh pr diff failed; rule enumeration skipped' >&2; changed=''; pr_files_unknown=1; }
-elif [ -n "$(git status --porcelain)" ]; then
-  target_desc='the UNCOMMITTED working-tree changes — inspect them yourself with: git status --porcelain, git diff --submodule=diff HEAD, and read untracked files in full (git ls-files --others --exclude-standard)'
-  changed=$(
-    git diff HEAD --name-only
-    git ls-files --others --exclude-standard
-  )
 else
-  git fetch origin main -q || die 'git fetch origin main failed'
-  target_desc='the current branch vs origin/main — inspect it yourself with: git diff --submodule=diff origin/main...HEAD'
-  changed=$(git diff origin/main...HEAD --name-only)
+  git fetch origin main -q || echo 'WARNING: git fetch origin main failed; using the existing origin/main' >&2
+  git rev-parse --verify --quiet refs/remotes/origin/main >/dev/null || die 'no origin/main to compare with'
+  base=$(git merge-base origin/main HEAD) || die 'no merge base of origin/main and HEAD'
+  tracked=$(git diff --no-renames --name-only "$base") || die "git diff $base failed"
+  untracked=$(git ls-files --others --exclude-standard) || die 'git ls-files failed'
+  inside=$(git submodule --quiet foreach --recursive '
+    files=$(git -c core.quotePath=false ls-files --others --exclude-standard) || exit 1
+    [ -z "$files" ] || printf "%s\n" "$files" | while IFS= read -r file; do printf "%s/%s\n" "$displaypath" "$file"; done
+  ') || die 'cannot list the untracked files of the submodules'
+  untracked=$(printf '%s\n' "$untracked" "$inside" | sed '/^$/d')
+  target_desc="everything the current branch holds beyond origin/main, committed or not — inspect it yourself with: git diff --submodule=diff $base${untracked:+, and read these untracked files in full:
+$untracked}"
+  changed=$(printf '%s\n' "$tracked" "$untracked" | sed '/^$/d')
 fi
 [ -n "$changed" ] || [ "$pr_files_unknown" -eq 1 ] || die 'nothing to review for the chosen target'
 
 # --- Compose the prompt -------------------------------------------------------
-rules=$(printf '%s\n' "$changed" | xargs ./scripts/list_matching_rules.sh) || {
+files=()
+while IFS= read -r f; do
+  [ -n "$f" ] && files+=("$f")
+done <<EOF
+$changed
+EOF
+rules=$(./scripts/list_matching_rules.sh ${files[@]+"${files[@]}"}) || {
   echo 'WARNING: rule enumeration failed — the prompt will tell Codex to enumerate the rules itself' >&2
   rules='(rule enumeration unavailable — enumerate and read the applicable .claude/rules/*.md yourself)'
 }

@@ -1,6 +1,6 @@
 ---
 name: gemini-review
-description: Have Gemini (the Antigravity CLI, agy) review code changes (working tree, branch diff, or a PR) as an independent bug-hunting reviewer. Run by an Issue's agent in its review step, or when the coordinator asks for a Gemini review ("Geminiにレビューしてもらって") — a single opinion from Gemini alone; for every model's reconciled review use cross-review.
+description: Have Gemini (the Antigravity CLI, agy) review code changes (the current branch, committed or not, or a PR) as an independent bug-hunting reviewer. Run by an Issue's agent in its review step, or when the coordinator asks for a Gemini review ("Geminiにレビューしてもらって") — a single opinion from Gemini alone; for every model's reconciled review use cross-review.
 allowed-tools: Bash(scripts/gemini_review.sh:*), Bash(./scripts/gemini_review.sh:*), Bash(git:*), Bash(gh:*), Read(*)
 ---
 
@@ -51,4 +51,4 @@ Same receiver and structure as `codex-review` step 4, with **自身の見解** c
 | PR number / URL | Review that PR (checked out first) |
 | Free-form focus (e.g. "パフォーマンス観点で") | Add as a review focus in the prompt |
 | Source directory outside the workspace | Pass with `-d` |
-| (none) | Review uncommitted changes, else current branch vs origin/main |
+| (none) | Review everything the current branch holds beyond origin/main, committed or not |
