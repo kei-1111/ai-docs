@@ -160,6 +160,11 @@ for harness in codex gemini; do
 */repo -c core.quotePath=false submodule *|cannot list the untracked files of the submodules
 */a&b -c core.quotePath=false ls-files *|cannot list the untracked files of the submodules
 CASES
+  if [ "$harness" = gemini ]; then
+    run_failing '*/repo -c core.quotePath=false diff --submodule=diff *'
+    check 'a failing git for target.diff fails the review' [ "$status" -ne 0 ]
+    check 'a failing git for target.diff is named' has 'ERROR: git diff'
+  fi
   run_failing none
   check 'the git stand-in lets everything else through' [ "$status" -eq 0 ]
 
