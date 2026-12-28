@@ -93,7 +93,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    Request. Work that becomes an Issue goes through `create-issue`, whose hand-off dispatches
    it when it produces a commit; the coordinator never implements on its own checkout.
 2. **Dispatch** — every Issue that produces a commit is implemented by its own agent in its own
-   Orca worktree, started from this session. The create command, the branch rename, and the delivery check are
+   Orca worktree, started from this session. The create command and the delivery check are
    canonical in `ship-issue` — Dispatch (step 0), with its `coordinated` prompt; run them from
    the main checkout and keep the worktree path and the agent's terminal handle from the
    create response. The Orca commands from then on:
@@ -228,6 +228,8 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    - Look for what the report leaves out: cases not exercised, paths the change touches but the
      verification did not, findings the agent's reviewers raised and it rejected — each
      rejection is judged again
+   - A submodule's pull request merges before the report arrives, so it is refuted this way when the
+     agent's `QUESTION` asks for its merge
    - A design question the review loop's findings open, or one step 5 missed, is still raised
      here — late is better than merged
    - Confirm the checks, the review loop, and the runtime verification the change type requires

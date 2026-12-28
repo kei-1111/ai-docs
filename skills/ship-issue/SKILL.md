@@ -11,8 +11,8 @@ Thin orchestrator chaining `implement-issue` → `create-commit` → `create-pr`
 folding each inner skill's report into one final report. This skill owns only the ordering between
 steps — it never reimplements an inner skill's logic. The chain runs through to the opened PR
 without stopping for sign-off, because the PR is where the finished work is read. Pause only for a
-decision no default can settle — a judgment call the review loop surfaces — and put that question
-to the user directly. Started with `coordinated`, the chain belongs to a coordinator session
+decision no default can settle — a judgment call the review loop surfaces — or for the merge of a
+submodule's pull request (step 2), and put that question to the user directly. Started with `coordinated`, the chain belongs to a coordinator session
 (`coordinate`): that question, any block, and the final report go to the coordinator instead, the
 way its brief says, and the chain waits where `implement-issue` — Coordinator checkpoints says.
 
@@ -20,19 +20,17 @@ way its brief says, and the chain waits where `implement-issue` — Coordinator 
 
 0. **Dispatch** — an Issue whose work produces no commit is not dispatched and this chain
    does not run for it (`.claude/rules/working-agreement.md` — Scope Of A Request). Otherwise:
-   inside the Issue's dispatched worktree — on `<type>/#<N>`, or its
-   Orca-sanitized form (`<type>-<N>`) renamed first with `git branch -m '<type>/#<N>'` —
-   run the chain here; the sanitized name must never survive into commits or the PR.
+   inside the Issue's dispatched worktree, on `<type>/#<N>`, run the chain here.
    Anywhere else, hand the Issue to its own Orca-managed worktree instead of implementing
-   in place — `orca worktree create --repo path:<repo-root> --name '<type>/#<N>' --issue <N>
-   --no-parent --agent claude --model opus --prompt "/ship-issue <N>" --json` (from a coordinator
+   in place. First check with `git branch --all --list '*<type>/#<N>'` that the branch does not
+   exist; when it does, report it instead of creating another, since Orca adds a numeric suffix to
+   a taken name. Then run `orca worktree create --repo path:<repo-root> --name '<type>/#<N>'
+   --branch '<type>/#<N>' --issue <N> --no-parent --agent claude --model opus --prompt "/ship-issue <N>" --json` (from a coordinator
    session the prompt is `/ship-issue <N> coordinated`, on the re-send below too, so the agent
    knows from its first turn whom it answers to). Capture the worktree
    `path` (`result.worktree.path`) and the agent's terminal handle
    (`result.launch.outcome.handle`) from the create response itself — do not re-derive them
-   afterwards via `worktree list` / `terminal list`. The CLI has no branch flag and creates
-   the branch under the sanitized name, so immediately rename it to the canonical form:
-   `git -C <worktree-path> branch -m '<type>/#<N>'`. Then confirm delivery:
+   afterwards via `worktree list` / `terminal list`. Then confirm delivery:
    the initial `--prompt` can be lost when it lands before the TUI is ready, so wait with
    `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000`;
    a timeout while the agent is already busy on the task is the normal case — re-send via
@@ -52,7 +50,7 @@ way its brief says, and the chain waits where `implement-issue` — Coordinator 
    branch goes first, once the validated diff is accepted where that checkpoint applies: push it,
    open its pull request in its own repository, and ask whoever the chain answers to for the merge
    (with `coordinated`, a `QUESTION` that names the pull request). Once it is merged, point the
-   submodule at the merged commit and commit that here
+   submodule at the merge commit and commit that here
 3. **Create PR** — run `create-pr`; a deviation from the Issue is already in the Issue body
    (`.claude/rules/git-workflow.md` — Issues), so the PR Summary names it in one sentence and
    the report does not repeat it
