@@ -5,7 +5,7 @@
   },
   {
     "query": "Issue #47の実装をお願い。PRはまだ作らないで",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "GitHub Issue 60番の内容をこのブランチに実装してほしい",

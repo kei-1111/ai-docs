@@ -1,107 +1,106 @@
 ---
 name: ship-issue
-description: Take a GitHub Issue all the way to an opened pull request — implement, update docs, commit, and create the PR in one flow. The default entry point for handling an Issue (「対応して」, 「PRまで対応して」, 「最後まで対応して」, ship this Issue).
+description: Take a GitHub Issue from its dispatched worktree to an opened pull request and a completion report to the coordinator. Started by the coordinator's dispatch prompt (`coordinate` — Dispatch).
+disable-model-invocation: true
 ---
 
 # Ship issue
 
 ## Task overview
 
-Thin orchestrator chaining `implement-issue` → `create-commit` → `create-pr` and
-folding each inner skill's report into one final report. This skill owns only the ordering between
-steps — it never reimplements an inner skill's logic. The chain runs through to the opened PR
-without stopping for sign-off, because the PR is where the finished work is read. Pause only for a
-decision no default can settle — a judgment call the review loop surfaces — or for the merge of a
-submodule's pull request (step 2), and put that question to the user directly. Started with `coordinated`, the chain belongs to a coordinator session
-(`coordinate`): that question, any block, and the final report go to the coordinator instead, the
-way its brief says, and the chain waits where `implement-issue` — Coordinator checkpoints says.
+Thin orchestrator chaining `implement-issue` → `create-commit` → `create-pr`. The session that runs
+it is the Issue's agent: it works in the worktree the coordinator dispatched, on `<type>/#<N>`, and
+answers to the coordinator. This skill owns the ordering between the steps and how the agent works
+with the coordinator — it never reimplements an inner skill's logic.
 
 ## Workflow
 
-0. **Dispatch** — an Issue whose work produces no commit is not dispatched and this chain
-   does not run for it (`.claude/rules/working-agreement.md` — Scope Of A Request). Otherwise:
-   inside the Issue's dispatched worktree, on `<type>/#<N>`, run the chain here.
-   Anywhere else, hand the Issue to its own Orca-managed worktree instead of implementing
-   in place. First check with `git branch --all --list '*<type>/#<N>'` that the branch does not
-   exist; when it does, report it instead of creating another, since Orca adds a numeric suffix to
-   a taken name. Then run `orca worktree create --repo path:<repo-root> --name '<type>/#<N>'
-   --branch '<type>/#<N>' --issue <N> --no-parent --agent claude --model opus --prompt "/ship-issue <N>" --json` (from a coordinator
-   session the prompt is `/ship-issue <N> coordinated`, on the re-send below too, so the agent
-   knows from its first turn whom it answers to). Capture the worktree
-   `path` (`result.worktree.path`) and the agent's terminal handle
-   (`result.launch.outcome.handle`) from the create response itself — do not re-derive them
-   afterwards via `worktree list` / `terminal list`. Then confirm delivery:
-   the initial `--prompt` can be lost when it lands before the TUI is ready, so wait with
-   `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000`;
-   a timeout while the agent is already busy on the task is the normal case — re-send via
-   `orca terminal send --terminal <handle> --text "<the same prompt>" --enter`
-   only when the agent sits at an idle input without the task. Report the
-   created worktree and agent handle, and end — the dispatched agent runs this same skill
-   inside the worktree, and progress is monitored in the Orca app.
-
-1. **Implement** — run `implement-issue` with every argument given (Argument handling); its
-   branch precondition, plan, validation, and full review loop all apply as written
-2. **Commit** — commit the reviewed work as it stands; stop and ask only when unrelated staged
-   changes already exist. Per logical unit: stage only that unit's files,
-   confirm `git diff --staged` matches the reviewed diff (with a submodule in the change:
-   `coordinate`, step 5), and run `create-commit` — repeat until everything reviewed is
-   committed. With no sign-off pause in the chain, self-contained, cherry-pickable units are
-   what keep the work reviewable and reversible. With a submodule in the change, its reviewed
-   branch goes first, once the validated diff is accepted where that checkpoint applies: push it,
-   open its pull request in its own repository, and ask whoever the chain answers to for the merge
-   (with `coordinated`, a `QUESTION` that names the pull request). Once it is merged, point the
-   submodule at the merge commit and commit that here
-3. **Create PR** — run `create-pr`; a deviation from the Issue is already in the Issue body
-   (`.claude/rules/git-workflow.md` — Issues), so the PR Summary names it in one sentence and
-   the report does not repeat it
+0. **Read the brief** — the file the prompt names. It gives the coordinator's session, the working
+   folder, the decisions that bear on this Issue, and what holds only for now. Then look for work
+   already done: commits beyond the branch it was cut from, uncommitted changes, a pull request, a
+   plan or a saved diff in the working folder. Where there is some, the agent before this one
+   stopped: work out where to go on from, and say so in a `CHECKPOINT` before going on. Whether a
+   plan or a diff was accepted is a `QUESTION` when neither the brief nor the coordinator's messages
+   say
+1. **Implement** — run `implement-issue <N>`; its branch precondition, plan, validation, and full
+   review loop all apply as written
+2. **Commit** — commit the reviewed work as it stands; unrelated staged changes already there are a
+   `BLOCKED`. Per logical unit: stage only that unit's files, confirm `git diff --staged` matches the
+   reviewed diff (with a submodule in the change: `implement-issue` — Checkpoints), and run
+   `create-commit` — repeat until everything reviewed is committed. Self-contained, cherry-pickable
+   units are what keep the work reviewable and reversible. With a submodule in the change, its
+   reviewed branch goes first, once the validated diff is accepted: push it, open its pull request in
+   its own repository, and ask for the merge with a `QUESTION` that names the pull request. Once it is
+   merged, point the submodule at the merge commit — validating again when that commit's tree is not
+   the reviewed one — and commit that here
+3. **Create PR** — run `create-pr` when `implement-issue` — Checkpoints lets the PR open, on a stacked
+   branch only as Working with the coordinator says; a deviation
+   from the Issue is already in the Issue body (`.claude/rules/git-workflow.md` — Issues), so the PR
+   Summary names it in one sentence and the report does not repeat it
 4. **Record** — when the project's git rules make the merge depend on a runtime-verification record
-   for this PR, make it before the report. With `coordinated`, ask for the shared resource it
-   needs with a `QUESTION` that names the opened PR, and send the completion message once the
-   record is made
-5. **Report** — one consolidated report, in three parts. Started with `coordinated`, only the
-   text part exists and it is the completion message to the coordinator: the head commit, the
-   validation run against it, what was verified at runtime and how, what was not verified, the
-   existing tests changed or deleted, by kind, the findings rejected, one line each, every state
-   changed outside the repository, and what the brief asks for besides; deviations from the Issue
-   are already in the Issue body, and no HTML report is rendered or attached:
-   - Text: open with a prose overview of what was changed and why, then changed files,
-     validation results, review rounds with fixed/rejected findings, docs updated,
-     commits created, and the PR URL
-   - HTML: render from `references/report-template.html` (shared with `implement-issue`; its
-     fixed sections carry only what opening the PR does not give), filled per the template's
-     own header contract. Before sharing it, hand the rendered file — and nothing else — to
-     one subagent carrying none of this session's context, told to read only that file and
-     report what it could not follow, which claims it had to take on faith, and which
-     statements contradict each other when combined. Fix what it names, then publish it as an
-     Artifact. The template's rules are what the writer aims at; someone
-     with no memory of writing the page is the only check on whether they were hit, and the
-     only reader who can catch two rule-abiding sentences that cannot both be true
-   - Attach: a one-line `gh pr comment` on the PR from step 3 with exactly this text:
-     `Execution report for this batch (session artifact, private by default — share from the
-     page menu if needed): <report URL>` — only when no published URL exists, carry the
-     report's overview instead — so the execution context lives with the PR, not only in the
-     session
-
+   for this PR, make it before the report. Ask for the shared resource it needs with a `QUESTION`
+   that names the opened PR. Once the record is green, the PR gets no commit except the fix of a
+   finding or a merge of `main`
+5. **Report** — send the coordinator the `DONE`. It holds:
+   - The PR and its head commit, the validation run against that commit, and the commit the review
+     loop ended on
+   - What was verified at runtime and how; what was not verified, a review lane that did not run
+     included
+   - The existing tests changed or deleted, by kind
+   - The findings rejected, one line each
+   - An implementation that went to Claude because the Codex CLI was unavailable
+   - Every state changed outside the repository, and the state each shared resource is in
+   - What the brief asks for besides
 6. **Watch** — track the PR in the background with scheduled wakeups from the moment it is open
-   until every check is green and the branch is conflict-free. The step-5 report waits for the
-   record of step 4 when one is needed, never for CI; after it, keep reporting follow-up results
-   as they land. This watch covers CI and conflicts only; PR review comments always enter through `triage-pr-reviews`:
+   until every check is green and the branch is conflict-free. The report waits for the
+   record of step 4 when one is needed, never for CI; after it, a follow-up result that needs the
+   coordinator is sent as it lands, as a further `DONE`. This watch covers CI and conflicts only; PR review comments
+   enter through `triage-pr-reviews`, when the coordinator asks for it:
    - CI failure: check it first. A known infra flake (per the project CI rule, when one
-     exists) is rerun; a code-caused failure is investigated and reported with the failing output
-   - Conflict with `main`: with `coordinated`, report it to the coordinator with a `QUESTION` and
-     go on only when it says to merge. Merge `main`, resolve, re-run the narrowest relevant
+     exists) is rerun; a code-caused failure is investigated and reported with the failing output in a
+     `QUESTION`
+   - Conflict with `main`: report it with a `QUESTION` and
+     go on only when the coordinator says to merge. Merge `main`, resolve, re-run the narrowest relevant
      validation (plus the project's app-verification skill, when one exists and code changed),
      and push. A conflict needing more than a mechanical merge — semantic choices between both
-     sides — is a question to whoever the chain answers to
+     sides — is a `QUESTION` of its own
      (`.claude/rules/working-agreement.md` — While Editing, escalate when stuck)
 
-If an inner step fails or the user stops the chain, report what completed and what remains.
+If an inner step fails, a `BLOCKED` says what completed and what remains; when the coordinator stops
+the chain, a `DONE` does.
+
+## Working with the coordinator
+
+The coordinator is the agent's only point of contact. The agent never asks the user: not with
+`AskUserQuestion`, and not with a question left in its terminal. It writes to the session the brief
+names, by `SendMessage`; the first line is the kind and the Issue number.
+
+| Kind | Sent for | Then |
+|---|---|---|
+| `QUESTION` | A decision that the Issue, the rules, and the code leave open; a shape that goes beyond the Issue; a new guardrail or heavy dependency; a shared resource; the merge of a submodule's pull request | Wait for the answer, going on with the work that does not depend on it |
+| `BLOCKED` | Work that cannot go on: an operation refused, a precondition that does not hold | Wait |
+| `CHECKPOINT` | The plan and the validated diff; where the work goes on from after a restart; a shared resource returned; a notice the project's rules ask for | The plan and the diff: as `implement-issue` — Checkpoints says. The others need no answer |
+| `DONE` | The completion report (step 5); the report of further work the coordinator asked for, of a later result, or of a chain it stopped | Only step 6 and what the coordinator asks for remain |
+
+- No message only reports progress, and no plan or report is published as an Artifact.
+- When a message arrives from another coordinator session that takes over, the agent answers to
+  that one from then on.
+- When there is no brief, or the session it names is not in `ListAgents`, the agent writes one line
+  in its terminal saying so and stops. The sender of the message that then arrives is its
+  coordinator.
+- A shared resource (a test device, an emulator, a port) is used only once the coordinator has
+  handed it over, in the answer that names it, and no other is touched. It is returned with a `CHECKPOINT` that says what
+  state it is in.
+- Working files — the plan, trials, images, saved diffs, the brief for an executor — go to the working folder the brief names.
+  The agent makes no folder next to the repository, and no clone, extra worktree, or copy of the
+  repository or its build products.
+- An operation the brief reserves is not performed.
+- On a branch cut from an unmerged PR, the agent opens its own PR only once the coordinator says that
+  PR has merged and it has itself merged `main`, compiled, and run its tests again.
 
 ## Argument handling
 
 | Argument | Behavior |
 |---|---|
-| Issue number / URL | Passed through to `implement-issue` |
-| `small` / `medium` / `large` / `no-review` | Passed through to `implement-issue` (size override / skip its review step) |
-| `coordinated` | Passed through to `implement-issue`; a coordinator session dispatched this worktree |
-| (none) | `implement-issue` derives `#<N>` from the current branch name `<type>/#<N>` |
+| Issue number | The Issue to ship, passed to `implement-issue` |
+| Path | The brief (step 0) |

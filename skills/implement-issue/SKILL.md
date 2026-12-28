@@ -13,41 +13,46 @@ Committing and the PR are separate steps (`create-commit` / `create-pr`).
 
 ## Branch precondition
 
-Work happens on the Issue's branch `<type>/#<issue-number>`, inside the Orca-managed worktree
-created by `ship-issue`'s dispatch step.
+Work happens on the Issue's branch `<type>/#<issue-number>`, inside the worktree the coordinator
+dispatched (`coordinate` — Dispatch).
 
 ## Workflow
 
 1. **Fetch the issue** — `gh issue view <N>` for the title, body, and type
 2. **Investigate impact** — locate the affected modules/files and every usage of what will change;
-   read the nearest analogous implementation
+   read the nearest analogous implementation. A subagent that investigates is told to read only: it
+   starts no build, no test, and no script that runs one
 3. **Read conventions** — the applicable `.claude/rules/*.md` (via `scripts/list_matching_rules.sh`) and the docs applicable to the touched areas, including the
    principle documents relevant to the change when the project defines them (`docs/PRODUCT.md`,
    `docs/DESIGN.md`, `docs/SECURITY.md`)
-4. **Plan** — settle target files, approach, validation, and the change size (see below) before
-   editing, then present the plan and continue straight from it, still asking where the Issue
-   leaves something genuinely unsettled: a short prose summary for Small/Medium;
-   for a Large change, an HTML page rendered from
-   `references/plan-template.html` per that template's own header contract, published as an
-   Artifact. With `coordinated`, a Medium or Large plan is a checkpoint (see below)
+4. **Plan** — settle target files, approach, and validation before
+   editing, write the plan to the working folder, and send it as a checkpoint (see below). What the
+   Issue leaves genuinely unsettled is a `QUESTION`. The plan answers two questions
+   (`.claude/rules/working-agreement.md` — While Editing):
+   - Which exceptions does the change add or keep, what rule or structure produces each, and what
+     are the ones that stay pinned to?
+   - Is the shape the best for the whole codebase, not only for the spot?
 5. **Implement** — delegate execution to the implementation lane the plan calls for
    (`.claude/rules/working-agreement.md` — Roles) with the concrete plan, then review the diff
-   yourself; a Small change may instead be edited directly without delegation. When the change
+   yourself; a Small change (see below) may instead be edited directly without delegation. A
+   validation command handed to a lane is given in the form this session would run it in, with
+   whatever the brief says to run it through: a lane does not see the brief. When the change
    adds or modifies logic in a testable layer, run this step through the `tdd` skill's
    red-green-refactor workflow instead of implementing first and testing after. The step ends with
    `update-docs` over the change, so the documents are validated and reviewed with it
-6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`. With
-   `coordinated`, a Medium or Large validated diff is a checkpoint (see below)
-7. **Review** — the same loop at every change size, ending when a round produces no finding
+6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`. The
+   validated diff is a checkpoint (see below)
+7. **Review** — the same loop for every change, ending when a round produces no finding
    that must be fixed: a defect, a broken rule, or a claim the change does not back. What the
    last round leaves below that line is fixed or declined with one line each, without another
    round — a reviewer asked to review always finds something, and fixing all of it does not
    converge.
    - Rounds: the independent review lane (`rules-reviewer` and `code-reviewer`) runs every
      round, kept independent, on the diff you hand them (with a submodule in the change:
-     `coordinate`, step 5). The first round reads the whole diff; a later round reads what
+     Checkpoints). The first round reads the whole diff; a later round reads what
      changed since the previous one and what those changes touch.
-   - `codex-review` and `gemini-review` run once, on the head the Claude rounds converged on.
+   - `codex-review` and `gemini-review` run once, on the head the Claude rounds converged on. A
+     lane the brief switches off is not run, and the PR names it as not run.
      A lane that fails (CLI missing, quota exhausted, empty output) is reported as missing,
      never read as "no findings", and never waited for: say so, go on, and fold its review in
      when it runs — in the PR when one is open. For a GPT-implemented change, Claude and Gemini
@@ -55,55 +60,56 @@ created by `ship-issue`'s dispatch step.
      self-review — weigh it accordingly. A fix made for one of their findings is read by Claude
      — its diff, with what it touches — before the loop ends; they do not run again.
    - Per round: fix verified findings and any document a fix makes stale, then re-validate;
-     record rejected ones with their verification result, and put judgment calls to the user.
+     record rejected ones with their verification result, and send judgment calls as a `QUESTION`.
+     A finding that is clear and within the Issue's scope is fixed in this PR.
    - A must-fix finding still present in the third round means the design is in question, not
-     the wording: stop and consult — with `coordinated`, the coordinator — instead of looping
-     further
-8. **Report** — as text: open with a prose overview of what was changed and why, then changed
-   files, validation results, review rounds with fixed/rejected findings, docs updated, and any
-   deviation from the Issue with its reason. The HTML report belongs to the outermost `ship-issue`
-   report (`references/report-template.html`) — this step never renders one
+     the wording: stop and send a `QUESTION` instead of looping further
 
-## Change size
+## Small changes
 
-Classify during Plan; when in doubt, pick the larger tier. The user's explicit override always wins.
+A change is **Small** when its diff is explainable in one sentence, with no cross-module or wiring
+impact; when in doubt, it is not. The agent may edit it directly; every other step and checkpoint is
+the same.
 
-| Size | Criteria |
-|---|---|
-| Small | The diff is explainable in one sentence — single file or equivalently narrow, no cross-module or wiring impact |
-| Medium | Multi-file change contained in one module/feature, established patterns, low risk |
-| Large | Cross-module, DI/navigation/build wiring, release-impacting, or the Issue leaves real ambiguity |
+## Checkpoints
 
-## Coordinator checkpoints
+Two `CHECKPOINT` messages go to the coordinator (`ship-issue` — Working with the coordinator):
 
-With `coordinated`, a coordinator session (`coordinate`) dispatched this worktree. Planning waits
-for its brief, which names the session to report to and how. A Medium or Large change then sends
-the coordinator two checkpoint messages:
-
-| Checkpoint | Sent | Continues with |
+| Checkpoint | Carries | Then |
 |---|---|---|
-| Plan — after step 4 | Approach, where each piece of state lives, files touched; for a Large change, the plan Artifact's link | Implement |
-| Validated diff — after step 6 | What changed and why this shape, on which validation it stands, and the saved diff (its path and tree id: `coordinate`, step 5) | Review, without waiting — or straight to Report under `no-review` |
+| Plan — after step 4 | The plan's path; in the message, whether the change is Small, the approach, where each piece of state lives, and the files touched | Wait: implementation starts only on the coordinator's explicit acceptance. When that holds the start, it starts on the later word to start, after merging `main` |
+| Validated diff — after step 6 | What changed and why this shape, on which validation it stands, and the saved diff: its path and tree id | Go on with the review; the PR is opened only on the coordinator's explicit acceptance |
 
-Implementation starts only on the coordinator's explicit acceptance of the plan — with the
-start held, only on its word to start, and after merging `main` — and the PR is opened only on
-that of the validated diff. A change request is carried out, re-validated where code changed, and
-sent back through the same checkpoint. A Small change has no checkpoint.
+A change request is carried out, re-validated where code changed, and sent back through the same
+checkpoint.
+
+The worktree keeps changing while the validated diff is examined, so the diff is saved as a file
+before the checkpoint is sent, again each time it comes back. The file is a snapshot of the whole
+working tree — new files included — through a throwaway index, so the worktree's own index stays
+untouched; `<base>` is `origin/main`, or the branch the Issue's branch was cut from while that is
+unmerged:
+
+    GIT_INDEX_FILE=<folder>/index git -C <worktree-path> add -A
+    GIT_INDEX_FILE=<folder>/index git -C <worktree-path> diff --cached --submodule=diff \
+      "$(git -C <worktree-path> merge-base HEAD <base>)" > <folder>/validated.diff
+    GIT_INDEX_FILE=<folder>/index git -C <worktree-path> write-tree
+
+The last command prints the tree id.
+
+Every diff of the change — this snapshot, the one the reviewers read, the staged one checked
+before a commit, the final one — is taken with `--submodule=diff`, which shows a submodule's
+changes in full only once they are committed there: commit them first through `create-commit`, on
+the branch of the submodule's own pull request, without pushing. What follows the review is in
+`ship-issue` — Commit.
 
 ## Notes
 
-- Make the smallest coherent change; if the Issue bundles several concerns, propose splitting first
-- If investigation contradicts the Issue's premise, report instead of improvising
-- `references/plan-template.html` and `references/report-template.html` are one design family
-  sharing the same CSS tokens (also used by `ship-issue` via a `references` symlink) — edit the
-  two files together, never one alone
+- Make the smallest coherent change; when the Issue bundles several concerns, propose the split
+  with a `QUESTION` first
+- If investigation contradicts the Issue's premise, send a `QUESTION` instead of improvising
 
 ## Argument handling
 
 | Argument | Behavior |
 |---|---|
-| Issue number / URL | Target that Issue |
-| `small` / `medium` / `large` | Override the change-size classification |
-| `no-review` | Skip the Review step regardless of size |
-| `coordinated` | A coordinator session dispatched this worktree — see Coordinator checkpoints |
-| (none) | Derive `#<N>` from the current branch name `<type>/#<N>` |
+| Issue number | The Issue to implement |

@@ -1,15 +1,15 @@
 # Working Agreement
 
-Canonical working rules for this repository. Claude Code, the orchestrator, loads this rule in
-every session; the executors (Codex and Gemini) reach it through `AGENTS.md`, which points here.
-When they drift, this file wins. Project-specific seams of this agreement live in
+Canonical working rules for this repository. Every Claude Code session loads this rule;
+the executors (Codex and Gemini) reach it through `AGENTS.md`, which points here. When they drift,
+this file wins. Project-specific seams of this agreement live in
 `.claude/rules/working-agreement.project.md`.
 
 ## Instruction Priority
 
 When guidance conflicts, use this order:
 
-1. The user's current request
+1. The current request: the user's to the coordinator, the coordinator's to an agent, the caller's to a subagent or an executor
 2. The closest applicable agent guidance (this file and the other `.claude/rules/*.md`)
 3. Current source code and build configuration
 4. The project's architecture overview documents, when present (the project rules name them)
@@ -21,24 +21,33 @@ approach; project-specific invariants are stated in the project rules.
 
 ## Roles
 
-Claude Code orchestrates: it alone talks to the user, plans, decides, delegates, reviews, and
-reports, and the skills and rules are written from its side. GPT (the Codex CLI) and Gemini (the
+Claude Code runs in two roles:
+
+- The **coordinator** (`coordinate`) alone talks to the user, files Issues, and dispatches one agent
+  per Issue. It decides and reports.
+- An Issue's **agent** (`ship-issue`) plans the change, has it implemented and reviewed in its own
+  worktree, and answers to the coordinator.
+
+A subagent answers to the session that started it. GPT (the Codex CLI) and Gemini (the
 Antigravity CLI, `agy`) are executors that Claude invokes through the checked-in harnesses —
 never entry points. Executor model ids are pinned in the harness scripts only.
 
-| Lane | Runs on | Entry |
-|---|---|---|
-| Implementation — the default once the plan is settled | GPT | `codex-implementer` agent (procedure: `codex-implement` skill) |
-| Implementation that needs judgment while typing (architecture, UI aesthetics), or when the Codex CLI is unavailable | Claude | `implementer` agent, or direct edits for a Small change |
-| Independent review | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
-| Refuting a plan, a diff, a PR, a claim, or an opinion before relying on it | Claude | `examiner` agent |
-| Cross-model review — project conventions | GPT | `codex-review` skill |
-| Cross-model review — bug-hunting recall | Gemini | `gemini-review` skill |
-| Second opinion | GPT and Gemini | `second-opinion` skill |
+To **raise** something, the coordinator asks the user, an agent sends the coordinator a message
+(`ship-issue` — Working with the coordinator), and a subagent or an executor says it in its report.
+
+| Lane | Used by | Runs on | Entry |
+|---|---|---|---|
+| Implementation — the default once the plan is settled | Agent | GPT | `codex-implementer` agent (procedure: `codex-implement` skill) |
+| Implementation that needs judgment while typing (architecture, UI aesthetics), or when the Codex CLI is unavailable | Agent | Claude | `implementer` agent, or direct edits for a Small change |
+| Independent review | Agent | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
+| Refuting a plan, a diff, a PR, a claim, or an opinion before relying on it | Coordinator | Claude | `examiner` agent |
+| Cross-model review — project conventions | Agent | GPT | `codex-review` skill |
+| Cross-model review — bug-hunting recall | Agent | Gemini | `gemini-review` skill |
+| Second opinion | Coordinator | GPT and Gemini | `second-opinion` skill |
 
 - An executor run starts with no memory of the session: what it needs arrives in the brief or prompt, on top of `AGENTS.md`, which both Codex and Gemini auto-load. Gemini runs read-only and cannot run commands, so its harness writes out what it needs from git.
 - Run only one implementation lane at a time in a working tree.
-- Claude models: the `coordinate` session runs on Fable, each dispatched worktree's orchestrator on Opus, and the Claude subagents on Opus — except the `codex-implementer` shim, which only relays to Codex, and a subagent that only investigates (reads, searches, summarises), which run on Sonnet; a subagent that judges or tries to refute something — a plan, a diff, a PR, a claim, an opinion — stays on Opus.
+- Claude models: the `coordinate` session runs on Fable, each Issue's agent on Opus, and the Claude subagents on Opus — except the `codex-implementer` shim, which only relays to Codex, and a subagent that only investigates (reads, searches, summarises), which run on Sonnet; a subagent that judges or tries to refute something — a plan, a diff, a PR, a claim, an opinion — stays on Opus.
 
 ## Before Editing
 
@@ -47,7 +56,7 @@ never entry points. Executor model ids are pinned in the harness scripts only.
 
 ## While Editing
 
-- Choose the design from the whole, not the spot: before settling a change, look at how the rest of the codebase solves the same problem and at the whole the change becomes part of, and prefer the shape you would choose designing it from scratch with that knowledge. When that shape widens the scope beyond the Issue, show it and ask.
+- Choose the design from the whole, not the spot: before settling a change, look at how the rest of the codebase solves the same problem and at the whole the change becomes part of, and prefer the shape you would choose designing it from scratch with that knowledge. When that shape widens the scope beyond the Issue, raise it before building it.
 - Make the smallest coherent change that reaches the chosen design: smallest governs the diff, never the choice of design.
 - Choose the best: among the designs and names considered, take the one that is best for the code, its readers, and its behavior, and build that one. The effort it takes is never a reason to choose a lesser one.
 - Follow existing module boundaries and naming before introducing a new abstraction.
@@ -59,8 +68,8 @@ never entry points. Executor model ids are pinned in the harness scripts only.
 - Before a large structural refactor — extracting shared layouts, introducing a new file-organization scheme — codify the file-split, naming, and visibility rules first, then implement or delegate against them.
 - Do not edit generated files or build output.
 - Volatile facts that would need synchronized edits — commands, flags, versions, thresholds, module/task enumerations — have one canonical source, preferably the code or configuration itself; other documents point to it and add only why or when it matters. When pointing at a canonical, do not append a breakdown — a parenthetical example list is still an enumeration and drifts. Entrypoints may restate stable safety invariants, and checklists state completion outcomes, not implementation details.
-- Escalate when stuck: after a few failed attempts without a confirmed root cause, stop and consult the user instead of applying speculative fixes.
-- Share the plan with the user and get a go-ahead before adding a guardrail (a hook, a deny list, a defensive mechanism); never add one unannounced.
+- Escalate when stuck: after a few failed attempts without a confirmed root cause, stop and raise it instead of applying speculative fixes.
+- A guardrail (a hook, a deny list, a defensive mechanism) needs the user's go-ahead before it is added: raise it first, never add one unannounced.
 
 ## Writing
 
@@ -78,13 +87,10 @@ These rules govern every written output — rules, skills, documents, Issue and 
 - A comment lives in the file it describes; never describe another file or module from elsewhere.
 - A stale comment is deleted or trimmed to its non-derivable part, never rewritten into a cross-reference.
 
-## Scope Of A Request
+## Commits And Pull Requests
 
-- Filing an issue defaults to continuing into the dispatched autonomous flow (`ship-issue` — Dispatch): the work starts in its own dispatched worktree, never on the current checkout's branch. Stop after the completion report instead when the user asks to only record the issue, or for backlog or checklist batches. An Issue whose work produces no commit — an investigation, a design question — is not dispatched: a subagent or an agent on the main checkout does it.
-- Asking for an opinion is not a signal to start implementing; consultative phrasing requests an opinion, not execution.
-- A problem report or wish phrased as 「〜したい」 defaults to confirming whether to file an Issue, not to starting the implementation.
-- A consultation ends when the user settles the question it was about: that answer is the go-ahead. Continue from it into filing the Issue and the dispatched flow instead of asking for a separate confirmation on top of a decision already made.
-- Commit completed logical units without asking; push without asking too, batching pushes — each push triggers a CI run — rather than pushing every commit. Creating an Issue or opening a PR needs the user's ask, directly or through a flow they invoked.
+- An agent commits completed logical units without asking, and pushes without asking too, batching pushes — each push triggers a CI run — rather than pushing every commit.
+- When an agent opens its PR: `implement-issue` — Checkpoints. Who merges it: `coordinate` — Who decides what.
 
 ## Build And Validation
 
@@ -104,5 +110,6 @@ These rules govern every written output — rules, skills, documents, Issue and 
 ## Safety And Maintenance
 
 - Never expose secrets, credentials, tokens, signing material, or machine-specific configuration.
-- Do not add heavy dependencies without approval.
+- An operation the permission system refuses is not done another way — another tool, a script, a subagent, another session — and permission settings are not changed to get past it: raise it.
+- A heavy dependency needs approval before it is added: raise it first.
 - `AGENTS.md` is the one instruction file for every executor (no `GEMINI.md`) and carries only what an executor run needs beyond its brief — the project overview and pointers to these rules; orchestration (Issues, PRs, dispatch, review loops) stays out of it.

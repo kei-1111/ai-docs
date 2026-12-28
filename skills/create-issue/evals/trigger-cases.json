@@ -1,0 +1,26 @@
+[
+  {
+    "query": "Issueを起票してほしい",
+    "should_trigger": true
+  },
+  {
+    "query": "この不具合をIssueにして",
+    "should_trigger": true
+  },
+  {
+    "query": "記録だけしておいて。あとでやる",
+    "should_trigger": true
+  },
+  {
+    "query": "Issue #52を対応して",
+    "should_trigger": false
+  },
+  {
+    "query": "Issue #52って何をするIssueなのか説明して",
+    "should_trigger": false
+  },
+  {
+    "query": "PRを作成してください",
+    "should_trigger": false
+  }
+]

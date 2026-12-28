@@ -1,6 +1,6 @@
 ---
 name: coordinate
-description: Act as the coordinator session that fronts the user for the agents working in dispatched worktrees — turn requests into Issues and dispatches, keep the progress, answer the agents' judgment calls, have each plan, diff and PR examined by its own subagents before deciding on it, and clean up after merges. Use when the user asks this session to manage, coordinate, or be the hub for parallel worktree agents (「司令塔をお願い」, 「マネージャーとして動いて」, 「各エージェントをまとめて」).
+description: Act as the coordinator session that fronts the user for the agents working in dispatched worktrees — turn requests into Issues and dispatches, keep the progress, answer the agents' judgment calls, have each plan, diff and PR examined by its own subagents before deciding on it, and clean up after merges. Use when the user asks for an Issue to be handled (「Issue #52 を対応して」) or for a PR's review comments (「レビュー来てたので対応して」), or asks this session to manage, coordinate, or be the hub for parallel worktree agents (「司令塔をお願い」, 「マネージャーとして動いて」, 「各エージェントをまとめて」).
 ---
 
 # Coordinate
@@ -32,9 +32,8 @@ and the project's principle documents — before it is asked; only what those le
 the user. A decision already made by the user is not asked again; a standing approval covers only the kind
 of change it named.
 
-An operation the permission system refuses is not tried in another form — another tool, a
-script, a worktree agent, a subagent. The coordinator tells the user what is blocked and what it
-was for.
+An operation refused to the coordinator or to an agent (`.claude/rules/working-agreement.md` —
+Safety And Maintenance) goes to the user: what is blocked and what it was for.
 
 ## Who reads what
 
@@ -49,12 +48,13 @@ coordinator.
 | Implementation, fixes, rework, runtime verification | The Issue's worktree agent, in the user's sight in the Orca app |
 | Reading a plan, a diff, or a PR against the evidence | An examiner |
 | Questioning the examiner's report, deciding, answering the agent, reporting to the user | The coordinator |
-| A Small change, which has no checkpoint | The coordinator reads the diff itself |
+| Reading the plan and the diff of a Small change (`implement-issue` — Small changes), and a plan that carries no design (below) | The coordinator |
 
 A plan is examined like a diff, and before the implementation it describes: an agent's plan
 checkpoint goes to an examiner, and the agent holds the planned work until the result is back.
-The coordinator never approves a design on its own reading of it. A migration to an already decided pattern needs no design examination unless something
-in the plan does not fit the pattern.
+The coordinator never approves a design on its own reading of it. Two plans carry no design to
+examine: that of a Small change, and that of a migration to an already decided pattern, unless
+something in it does not fit the pattern.
 
 The coordinator's part in an examination is the report, not the material: ask what a claim
 rests on, what the examiner did not look at, and whether a finding follows from a decision the
@@ -78,8 +78,8 @@ whole change. Where the worktree agent contests a finding with the code, read th
 yourself.
 
 Work that produces no commit — an investigation, a design question, the refutation of an
-opinion — gets no worktree, also when an Issue tracks it: a subagent, or an agent started on
-the main checkout.
+opinion — gets no worktree, also when an Issue tracks it: a subagent does it, and starts no build, test, or
+script that runs one except those the coordinator gives it.
 
 A question from the user that the work in flight does not answer — how something in the
 codebase works, what a library does, how others solve a problem — goes to a subagent as well,
@@ -89,14 +89,45 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
 
 ## Workflow
 
-1. **Intake** — classify each request by `.claude/rules/working-agreement.md` — Scope Of A
-   Request. Work that becomes an Issue goes through `create-issue`, whose hand-off dispatches
-   it when it produces a commit; the coordinator never implements on its own checkout.
+1. **Intake** — tell what the user's message asks for:
+   - Consultative phrasing asks for an opinion, not for work: answer it, start nothing
+   - A problem report or a wish phrased as 「〜したい」 is a reason to confirm whether to file an
+     Issue
+   - A consultation ends when the user settles the question it was about. That answer is the
+     go-ahead: go on into the Issue and its dispatch without asking for a separate confirmation
+   - An Issue to be handled, or work asked for outright, is the go-ahead for its Issue and its
+     dispatch, however small the change
+   - A request to file an Issue goes on into its dispatch. When it settled the Issue but not that the
+     work should be done, ask that as a single pick-one question
+   - A request to only record something, a backlog, or a checklist batch ends with the Issue filed
+   - A further step on a change in flight — an implementation by a given model, a review by a further
+     one, a commit, a PR, its review comments, driving the app — is asked of the Issue's agent, whose
+     worktree has the head checked out
+
+   Work that becomes an Issue goes through `create-issue`. The coordinator never implements on its
+   own checkout: a change to the shared documents is an Issue like any other.
 2. **Dispatch** — every Issue that produces a commit is implemented by its own agent in its own
-   Orca worktree, started from this session. The create command and the delivery check are
-   canonical in `ship-issue` — Dispatch (step 0), with its `coordinated` prompt; run them from
-   the main checkout and keep the worktree path and the agent's terminal handle from the
-   create response. The Orca commands from then on:
+   Orca worktree, on `<type>/#<N>`. From the main checkout:
+   - Check with `git branch --all --list '*<type>/#<N>'` that the branch does not exist: Orca adds
+     a numeric suffix to a taken name. One that exists is not dispatched again: find its worktree or
+     PR first. `<type>` is as in `.claude/rules/git-workflow.md` — Branches
+   - Write the brief (step 3)
+   - Create the worktree with its agent:
+
+         orca worktree create --repo path:<repo-root> --name '<type>/#<N>' --branch '<type>/#<N>' \
+           --issue <N> --no-parent --agent claude --model opus \
+           --prompt "/ship-issue <N> <brief-path>" --json
+
+   - Take the worktree `path` (`result.worktree.path`) and the agent's terminal handle
+     (`result.launch.outcome.handle`) from the create response itself — do not re-derive them
+     afterwards via `worktree list` / `terminal list`
+   - Confirm delivery: the prompt can be lost when it lands before the TUI is ready, so wait with
+     `orca terminal wait` (below, 60000 ms). A timeout while the agent is already busy on the task
+     is the normal case; send the same prompt again only when the agent sits at an idle input
+     without the task. An agent that found no brief, or not the session it names, says so in one line
+     there and waits for a message
+
+   The Orca commands from then on:
 
    | Purpose | Command |
    |---|---|
@@ -104,7 +135,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    | Read the agent's terminal, when a message did not arrive | `orca terminal read --terminal <handle>` |
    | Write to it, when a message does not reach it | `orca terminal send --terminal <handle> --text "<message>" --enter` |
    | Wait for it to go idle | `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms <ms>` |
-   | Start a new agent in the worktree when its agent has exited | `orca agent launch --agent claude --model opus --worktree "path:<worktree-path>" --prompt "/ship-issue <N> coordinated" --json` |
+   | Start a new agent in the worktree when its agent has exited | `orca agent launch --agent claude --model opus --worktree "path:<worktree-path>" --prompt "/ship-issue <N> <brief-path>" --json` |
    | Remove the worktree after the merge | `orca worktree rm --worktree "path:<worktree-path>" --delete-branch` |
 
    Everything an Issue needs after the dispatch — a fix, a rework, a further verification the
@@ -113,9 +144,10 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    session: that runs out of the user's sight. What its subagents do is read, never change
    (Who reads what).
 
-   The coordinator and the worktree agents talk by `SendMessage`; `ListAgents` shows an agent's
+   The coordinator and the agents talk by `SendMessage`; `ListAgents` shows an agent's
    session once it has started. The agent writes of its own accord, in the four kinds of message
-   step 3 names, so the coordinator neither asks it for progress nor reads its terminal to follow
+   `ship-issue` — Working with the coordinator names, so the coordinator neither asks it for
+   progress nor reads its terminal to follow
    it. The terminal is the fallback for a message that does not arrive; after writing there, read
    it back to confirm the text landed.
 
@@ -127,7 +159,10 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    nothing — no answer, no acceptance, no resource, no merge — does it read that agent's terminal.
 
    A relaunch returns a new terminal handle that replaces the old one; its prompt needs the same
-   delivery check as the dispatch, and the new agent needs the brief.
+   delivery check as the dispatch. The new agent knows the brief but none of the messages since, so
+   send it the state: what was accepted, the answers given, the shared resources it holds. A
+   coordinator session that takes over from another, or runs under a new name, writes to every
+   agent, which from then on answers to it, and updates the briefs.
 
    Before dispatching, check
    that the new Issue does not edit the same files as a worktree still in flight; when it
@@ -137,89 +172,53 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    prerequisite PR is still open proceeds up to its plan checkpoint, or further while the user
    cannot merge (While the user is away). Hold one back only for a scarce shared resource (a device), the machine's load, or another worktree editing the same
    files.
-3. **Brief the agent** — right after the dispatch, send the worktree agent what the Issue does
-   not carry; a `coordinated` agent holds its planning until this arrives. What holds for every
-   agent is kept in one file that each brief points to; the brief itself adds what is particular
-   to the Issue. Together they say:
-   - The coordinator is its only point of contact. The agent sends the coordinator's session a
-     message by `SendMessage` whose first line is one of `QUESTION`, `BLOCKED`, `CHECKPOINT` or
-     `DONE` and the Issue number; it sends none that only reports progress. It waits for the
-     answer to a question, a block, and a plan checkpoint; when the change has a
-     validated-diff checkpoint, it opens the PR only once that diff is accepted. It never asks the user (no `AskUserQuestion`) and never leaves
-     a question in its terminal for the user to find
-   - Two questions it answers in its plan, or in the completion report when the change has no
-     checkpoint: which exceptions the change adds or keeps, what rule or structure produces
-     each, and what the ones that stay are pinned to; and whether the shape is
-     the best for the whole codebase, not only for the spot
-     (`.claude/rules/working-agreement.md` — While Editing). A shape that goes beyond the Issue's
-     scope comes back as a `QUESTION`, which the coordinator puts to the user
-   - Shared resources (a test device, an emulator, a port): it uses one only once the coordinator
-     has handed it over, asking with a `QUESTION`, and returns it with a `CHECKPOINT` that says
-     what state it is in and needs no answer. While it waits for one it goes on with the work that
-     does not need it
-   - Operations it must not perform — whatever the user reserved for themselves, and anything
-     this session was itself denied — and that an operation refused to the agent is reported as
-     `BLOCKED`, never tried in another form
-   - Where its working files go (Working files)
-   - For an Issue stacked on an unmerged PR: the branch it was cut from, and that it opens its PR
-     only once the coordinator says that branch has merged and it has itself merged `main`,
-     compiled, and run its tests again
-   - What the completion report contains besides the list in `ship-issue` — Report, when the Issue
-     needs more
+3. **Write the brief** — before the dispatch, one file per Issue, with what neither the Issue nor the
+   skills carry. The coordinator keeps what is the same for every agent and puts it into each brief:
+   - The name of the coordinator's session
+   - The working folder (Working files)
+   - The user's decisions that bear on the Issue, and the checkpoint questions particular to it
+   - What holds only for now — a review lane that is switched off, a device that is away, a limit on
+     heavy runs — and what this machine needs for a run, such as the command to run a build through
+   - Operations the agent must not perform: whatever the user reserved for themselves, and anything
+     this session was itself denied
+   - For an Issue stacked on an unmerged PR: the branch it was cut from
+   - What the completion report contains besides the list in `ship-issue` — Report
 4. **Answer** — when an agent asks, check the claim against the code before deciding — a
    lookup yourself, anything that needs reading across files through an examiner; an
    agent's objection that cites the code outranks the coordinator's first read. Reply with the
    decision and its reason.
 5. **Examine the plan and the validated diff** — a shape that changes late sends the review loop
-   round again, so the design is judged at the two checkpoints a `coordinated` agent sends for a
-   Medium or Large change (`implement-issue` — Coordinator checkpoints; a Small one has none):
+   round again, so the design is judged at the two checkpoints an agent sends
+   (`implement-issue` — Checkpoints):
    - The plan, before the agent implements it; the agent waits. The approach is judged against
      the requirement: where each piece of state lives, which way the dependencies point, whether
      an existing implementation already sets the pattern
    - The validated diff, as soon as it arrives; the agent goes on with its review and runtime
-     verification meanwhile, and opens the PR once the diff is accepted. A different design is
+     verification meanwhile. A different design is
      argued before this one is accepted. Is this the best implementation for the requirement —
      clear to read, even at the cost of more code? Smallest is not the criterion. Does it follow
      the project's existing implementations and layer conventions?
 
-   An examiner does the reading at each checkpoint and brings back its case; the acceptance is
+   An examiner does the reading at each checkpoint and brings back its case, except where Who reads what
+   leaves the reading to the coordinator; the acceptance is
    the coordinator's. Answer each with an explicit acceptance, or a concrete instruction — what
    to change and why — after which the agent comes back through the same checkpoint. A plan
    that has to wait for a prerequisite PR is accepted with the start held: the answer names what
    it waits for, and the later word to start says whether the plan still holds as it is. Answer a
    plan promptly: the agent is idle until you do.
 
-   The worktree keeps changing while the validated diff is examined, and step 6 compares against
-   the diff that was accepted. So the agent saves the diff as a file before it sends the
-   checkpoint, again each time it comes back, and names the path in the message; the examiner
-   judges that file, not the worktree. The file is a snapshot of the whole working tree — new
-   files included — through a throwaway index, so the worktree's own index stays untouched;
-   `<base>` is `origin/main`, or the branch the Issue's branch was cut from while that is unmerged:
-
-       GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> add -A
-       GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> diff --cached --submodule=diff \
-         "$(git -C <worktree-path> merge-base HEAD <base>)" > <scratch>/validated.diff
-       GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> write-tree
-
-   Every diff of the change — this snapshot, the one the reviewers read, the staged one checked
-   before a commit, the final one — is taken with `--submodule=diff`, which shows a submodule's
-   changes in full only once they are committed there: commit them first through
-   `create-commit`, on the branch of the submodule's own pull request, without pushing. What
-   follows the review is in `ship-issue` — Commit.
-
-   The message also carries the tree id the last command prints: with `git show <tree>:<path>` the
-   examiner reads the code around the diff as it was. A path inside a submodule is read with
+   The checkpoint of a validated diff names a saved file and a tree id. The examiner judges that
+   file, not the worktree, which keeps changing; with `git show <tree>:<path>` it reads the code
+   around the diff as it was. A path inside a submodule is read with
    `git -C <worktree-path>/<submodule> show <commit>:<path>`, its commit being the one
-   `git ls-tree <tree> <submodule>` prints.
-
-   The snapshot of the diff that was accepted is the one step 6 compares the final tip's diff
-   against, each from its own merge-base.
+   `git ls-tree <tree> <submodule>` prints. The accepted file is the one step 6 compares the final
+   tip's diff against, each from its own merge-base.
 6. **Try to refute the PR** — an agent's "done" is a claim to test, never a result to relay.
    Take nothing in the report on trust: the stance is to look for what is wrong with the work,
    and it passes only when that search comes up empty. An examiner makes the attempt — for a
    Small change, the coordinator itself:
-   - Read what changed since the diff saved at step 5 (compare the final diff with it) —
-     the whole diff when the change had no checkpoint — before the agent's summary of it, and
+   - Read what changed since the diff accepted at step 5 (compare the final diff with it) before
+     the agent's summary of it, and
      form an account of what it does; where the two accounts differ, the diff is right
    - Re-derive each load-bearing claim from primary evidence — the code at the tip, the check
      results, the captured output or recording — rather than from the sentence that reports it.
@@ -238,16 +237,15 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
      conflict, what step 7 asks for is enough
 
    Decide from what the examiner brings back (Who reads what). When the work falls short, send
-   the agent a concrete instruction — what to change and why — and have it refuted again. A
-   finding that is clear and within the Issue's scope is fixed in this PR; that a verification or
-   a record has to be made again is no reason to leave it until after the merge. Only work
+   the agent a concrete instruction — what to change and why — and have it refuted again. That
+   a verification or a record has to be made again is no reason to leave a finding that belongs in
+   this PR (`implement-issue`, step 7) until after the merge. Only work
    that survives reaches the user, and the report says what the attempt covered and what it could
    not reach.
 7. **Order the merges** — the coordinator decides the order in which open PRs merge and tells
    their agents:
    - A PR whose runtime-verification record is bound to its head commit goes first, since the
-     record is expensive to make again. Once its record is green it gets no commit except the fix
-     of a finding (step 6) or a merge of `main`
+     record is expensive to make again; what may still be committed to it is in `ship-issue` — Record
    - A whole-codebase rename goes after those, and its script redoes the rename on the new `main`
    - Two PRs can contradict each other without a textual conflict: one removes or hides what the
      other's new code uses. So after each merge every remaining PR merges `main`, then compiles
@@ -282,7 +280,8 @@ A shared resource — a test device, an emulator, a port — has one holder at a
 coordinator at the moment it is free. It is never promised ahead ("use it once it is free"): two
 agents would take it at once. The coordinator keeps the queue. Before a handover it checks who
 holds the resource and that nothing runs on it; when it comes back, the next in the queue gets it
-right away, so that it does not stand idle.
+right away, so that it does not stand idle. The answer that hands a device over names it by its
+serial.
 
 No subagent of the coordinator makes a clone, a copy, or an extra worktree of the repository; how
 to read other commits and try a merge without one is canonical in the `examiner` agent file.
@@ -296,7 +295,8 @@ When the machine itself runs short:
 ## Working files
 
 Plans, examination reports, images, and trials go to a working location outside the repository,
-one folder per Issue; no new folder is made next to the repository. Only a conclusion worth
+one folder per Issue; no new folder is made next to the repository. The briefs are kept outside the
+repository too, in a place that a restart of the machine does not clear: a relaunch needs them. Only a conclusion worth
 keeping enters the repository — as an ADR, a document, a rule, or an Issue. When the working
 location is one that can be cleared, tell the user so before they rely on a file in it.
 
@@ -315,7 +315,8 @@ While the user cannot merge, the work goes on:
 The coordinator outlives its context window. Record in the session's persistent notes, as they
 happen: each standing instruction from the user in their own words with its date, each
 dispatched worktree with its Issue, PR, and tip, the merge order, each merge hold and each
-held start with what lifts it, the holder and state of every shared resource, each question the
+held start with what lifts it, the holder and state of every shared resource, what every brief says
+about this machine and about the moment (step 3), each question the
 user has not answered, and each examination's verdict with what it was made on — the tip, or the plan or snapshot it read. A
 user correction of how the coordinator works is recorded the moment it is given, before
 continuing.

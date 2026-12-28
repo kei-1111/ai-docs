@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Create a GitHub Issue following this project's Markdown issue templates with an English title and body. Use when the user asks to file an issue, 起票する, or turn a bug, idea, or task into a GitHub Issue.
+description: Create a GitHub Issue following this project's Markdown issue templates with an English title and body. Used by the coordinator (`coordinate` — Intake) when the user asks to file an issue, 起票する, or turn a bug, idea, or task into a GitHub Issue.
 ---
 
 # Create issue
@@ -44,15 +44,7 @@ written beneath them.
    Skip this step when the Issue has no investigative premise (typos, self-evident chores). For
    high-impact Issues, also have GPT and Gemini try to refute the claims (`second-opinion`).
 5. **Create** — `gh issue create`, without adding assignees, labels, milestones, or projects unless requested
-6. **Hand off or stop** — print the created issue URL, then by default continue straight into
-   the autonomous flow: invoke `ship-issue <N>`, whose Dispatch step moves the work into its
-   own dispatched worktree — never the current checkout's branch. When the request that led
-   here settled the issue but not the implementation, put that hand-off as a single pick-one
-   question (`AskUserQuestion`) instead of prose, so it costs one click to answer
-   — never ask again once the user has already asked for the implementation. Stop with the
-   report instead when the user asked to only record the issue (記録だけ / "file it for
-   later"), for backlog or checklist batches, or when the Issue's work produces no commit
-   (`.claude/rules/working-agreement.md` — Scope Of A Request)
+6. **Report** — print the created issue URL; whether it is dispatched is in `coordinate` — Intake
 
 ## Argument handling
 
