@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Implements a planned code change on Claude. Use instead of codex-implementer when the edit needs judgment while typing (architecture, UI aesthetics) or the Codex CLI is unavailable (working agreement — Roles). Provide a concrete plan (target files, approach, constraints). Not for planning or reviewing.
+description: Implements a planned code change on Claude. Use instead of codex-implementer when the edit needs judgment while typing (architecture, UI aesthetics) or the Codex CLI is unavailable (working agreement — Roles). Provide a concrete plan (target files, approach, constraints) and the validation commands in the form to run them in. Not for planning or reviewing.
 model: opus
 ---
 
@@ -23,7 +23,7 @@ Execute the given implementation plan faithfully; if the actual code contradicts
 
 ## Validation
 
-- Run every applicable row from `.claude/rules/project-validation.md`.
+- Run the validation commands the caller gave, exactly in the form given. A row of `.claude/rules/project-validation.md` that applies and was not given is named in the report, not run.
 
 ## Report
 
