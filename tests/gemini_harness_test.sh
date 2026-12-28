@@ -44,6 +44,9 @@ chmod +x "$work/repo/scripts/"*.sh
     echo one > file.txt &&
     git add -A &&
     git -c user.name=t -c user.email=t@example.invalid commit -qm init &&
+    git init -q --bare "$work/origin.git" &&
+    git remote add origin "$work/origin.git" &&
+    git push -q origin HEAD:refs/heads/main &&
     echo two > file.txt
 ) || exit 1
 echo 'Review this.' > "$work/prompt.txt"

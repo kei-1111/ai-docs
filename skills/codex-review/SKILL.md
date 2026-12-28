@@ -1,6 +1,6 @@
 ---
 name: codex-review
-description: Have the OpenAI Codex CLI review code changes (working tree, branch diff, or a PR) as an independent second reviewer. Run by an Issue's agent in its review step, or when the coordinator asks for a Codex review ("Codexにレビューしてもらって") — a single opinion from Codex alone; for every model's reconciled review use cross-review.
+description: Have the OpenAI Codex CLI review code changes (the current branch, committed or not, or a PR) as an independent second reviewer. Run by an Issue's agent in its review step, or when the coordinator asks for a Codex review ("Codexにレビューしてもらって") — a single opinion from Codex alone; for every model's reconciled review use cross-review.
 allowed-tools: Bash(scripts/codex_review.sh:*), Bash(./scripts/codex_review.sh:*), Bash(scripts/codex_exec.sh:*), Bash(./scripts/codex_exec.sh:*), Bash(git:*), Bash(gh:*), Read(*)
 ---
 
@@ -15,9 +15,11 @@ Run `codex exec` in non-interactive mode to get an independent code review of th
 ### 1. Determine the review target
 
 - Argument is a PR number/URL → that PR (`gh pr view <n>`, `gh pr diff <n>`)
-- No argument → uncommitted changes if any — `git status --porcelain` / `git diff --submodule=diff HEAD` plus untracked files (`git ls-files --others --exclude-standard`; their full contents are part of the target, not just the diff) — otherwise the current branch vs `main`: fetch first and diff against the remote-tracking ref (`git fetch origin main`, then `git diff --submodule=diff origin/main...HEAD`); the local `main` ref may be stale
+- No argument → everything the current branch holds beyond its merge base with `origin/main`, committed or not: `git fetch origin main` (the local `main` ref may be stale), then `git diff --submodule=diff "$(git merge-base origin/main HEAD)"` plus untracked files (`git ls-files --others --exclude-standard`, in each submodule too; their full contents are part of the target, not just the diff)
+- On a branch cut from an unmerged one, the target without an argument includes that branch's commits
 
-State the chosen target explicitly in the final report.
+State the chosen target explicitly in the final report, and the harness's warning when the fetch failed
+and it compared with the `origin/main` already there.
 
 ### 2. Run the review harness
 
@@ -26,7 +28,7 @@ scripts/codex_review.sh [-p <PR-number>] [-f "<focus>"]
 ```
 
 The script owns composition and invocation: it determines the target (given PR, else
-uncommitted changes, else branch vs `origin/main`), enumerates the applicable rules with
+everything beyond `origin/main`, committed or not), enumerates the applicable rules with
 `scripts/list_matching_rules.sh`, writes a self-contained prompt telling Codex to inspect the
 diff itself and verify claims before reporting (with "no findings" explicitly allowed), and
 runs it through `scripts/codex_exec.sh` (read-only, model pinned there) — reviews never get
@@ -58,4 +60,4 @@ goes to the coordinator:
 |----------|----------|
 | PR number / URL | Review that PR |
 | Free-form focus (e.g. "パフォーマンス観点で") | Add as a review focus in the prompt |
-| (none) | Review uncommitted changes, else current branch vs origin/main |
+| (none) | Review everything the current branch holds beyond origin/main, committed or not |

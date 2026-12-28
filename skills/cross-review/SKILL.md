@@ -15,8 +15,8 @@ never feed one lane's findings into another's prompt. This skill never edits cod
 
 ### 1. Determine the review target
 
-Same resolution as `codex-review`: a PR number/URL argument → that PR; no argument → uncommitted
-changes if any, otherwise the current branch vs `origin/main` (fetch first — the local `main` ref
+Same resolution as `codex-review`: a PR number/URL argument → that PR; no argument → everything
+the current branch holds beyond `origin/main`, committed or not (fetch first — the local `main` ref
 may be stale). State the chosen target in the report.
 
 ### 2. Run the lanes in parallel
@@ -52,4 +52,4 @@ verification result and which lane raised them, any missing lane, plus 推奨ア
 | PR number / URL | Review that PR (checked out first, for the Gemini lane) |
 | Free-form focus (e.g. "パフォーマンス観点で") | Add as a review focus to every lane |
 | Source directory outside the workspace | Pass to the Gemini lane with `-d` (`gemini-review` step 2) |
-| (none) | Review uncommitted changes, else current branch vs origin/main |
+| (none) | Review everything the current branch holds beyond origin/main, committed or not |

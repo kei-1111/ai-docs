@@ -38,19 +38,21 @@ if [ -n "$pr" ]; then
   target_desc="PR #$pr"
   gh pr diff "$pr" > "$ctx/target.diff" || die "gh pr diff $pr failed"
   changed=$(gh pr diff "$pr" --name-only) || die "gh pr diff $pr --name-only failed"
-elif [ -n "$(git status --porcelain)" ]; then
-  target_desc="the uncommitted working-tree changes (read in full every untracked file listed in $ctx/untracked.txt)"
-  git diff --submodule=diff HEAD > "$ctx/target.diff" || die 'git diff HEAD failed'
-  git ls-files --others --exclude-standard > "$ctx/untracked.txt"
-  changed=$(
-    git diff HEAD --name-only
-    cat "$ctx/untracked.txt"
-  )
 else
-  git fetch origin main -q || die 'git fetch origin main failed'
-  target_desc='the current branch vs origin/main'
-  git diff --submodule=diff origin/main...HEAD > "$ctx/target.diff" || die 'git diff origin/main...HEAD failed'
-  changed=$(git diff origin/main...HEAD --name-only)
+  git fetch origin main -q || echo 'WARNING: git fetch origin main failed; using the existing origin/main' >&2
+  git rev-parse --verify --quiet refs/remotes/origin/main >/dev/null || die 'no origin/main to compare with'
+  base=$(git merge-base origin/main HEAD) || die 'no merge base of origin/main and HEAD'
+  target_desc="everything the current branch holds beyond origin/main, committed or not (read in full every untracked file listed in $ctx/untracked.txt)"
+  git diff --submodule=diff "$base" > "$ctx/target.diff" || die "git diff $base failed"
+  tracked=$(git diff --no-renames --name-only "$base") || die "git diff $base --name-only failed"
+  untracked=$(git ls-files --others --exclude-standard) || die 'git ls-files failed'
+  inside=$(git submodule --quiet foreach --recursive '
+    files=$(git -c core.quotePath=false ls-files --others --exclude-standard) || exit 1
+    [ -z "$files" ] || printf "%s\n" "$files" | while IFS= read -r file; do printf "%s/%s\n" "$displaypath" "$file"; done
+  ') || die 'cannot list the untracked files of the submodules'
+  untracked=$(printf '%s\n' "$untracked" "$inside" | sed '/^$/d')
+  printf '%s\n' "$untracked" > "$ctx/untracked.txt" || die "cannot write $ctx/untracked.txt"
+  changed=$(printf '%s\n' "$tracked" "$untracked" | sed '/^$/d')
 fi
 [ -n "$changed" ] || die 'nothing to review for the chosen target'
 
