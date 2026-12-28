@@ -1,6 +1,6 @@
 ---
 name: codex-review
-description: Have the OpenAI Codex CLI review code changes (working tree, branch diff, or a PR) as an independent second reviewer. Use when the user asks for a Codex review or "Codexにレビューしてもらって" — a single opinion from Codex alone; for every model's reconciled review use cross-review.
+description: Have the OpenAI Codex CLI review code changes (working tree, branch diff, or a PR) as an independent second reviewer. Run by an Issue's agent in its review step, or when the coordinator asks for a Codex review ("Codexにレビューしてもらって") — a single opinion from Codex alone; for every model's reconciled review use cross-review.
 allowed-tools: Bash(scripts/codex_review.sh:*), Bash(./scripts/codex_review.sh:*), Bash(scripts/codex_exec.sh:*), Bash(./scripts/codex_exec.sh:*), Bash(git:*), Bash(gh:*), Read(*)
 ---
 
@@ -8,7 +8,7 @@ allowed-tools: Bash(scripts/codex_review.sh:*), Bash(./scripts/codex_review.sh:*
 
 ## Task overview
 
-Run `codex exec` in non-interactive mode to get an independent code review of the current changes, verify every finding against the actual code, and report the verified result to the user. This skill never edits code — Codex's review is advisory input.
+Run `codex exec` in non-interactive mode to get an independent code review of the current changes, verify every finding against the actual code, and report the verified result to whoever asked. This skill never edits code — Codex's review is advisory input.
 
 ## Workflow
 
@@ -42,7 +42,10 @@ Codex is an LLM reviewer — every finding is a hypothesis until verified:
 - Check whether a suggestion conflicts with `.claude/rules/*.md` or a pattern the project has deliberately established — a "fix" that undoes a sanctioned project decision is a rejection, not a finding
 - A claim that does not survive verification is reported as rejected, with the verification result as the reason
 
-### 4. Present to the user
+### 4. Report
+
+In the review step, the findings go into that step's round; asked for by the coordinator, the report
+goes to the coordinator:
 
 - **検証済みの指摘**: severity 順、`file:line` 付き
 - **棄却した指摘**: 棄却理由(検証結果)付き

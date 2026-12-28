@@ -1,6 +1,6 @@
 ---
 name: triage-pr-reviews
-description: "Use whenever a pull request has review comments and the user wants them handled, however casually phrased (\"look at the reviews on my PR\", 「レビュー来てたので確認して対応して」). Fetches every comment, verifies each claim against the code, classifies it as fix / won't fix / separate issue, and applies the fixes. Not for reviewing code yourself, reviewing local working-tree changes, or replying to Issue comments."
+description: "Run by a pull request's agent when the coordinator asks for its review comments to be handled (「PR #123 のレビューコメントに対応して」). Fetches every comment, verifies each claim against the code, classifies it as fix / won't fix / separate issue, and applies the fixes. Not for reviewing code yourself, reviewing local working-tree changes, or replying to Issue comments."
 ---
 
 # PR Review Triage
@@ -19,7 +19,7 @@ The PR number / URL argument, otherwise the PR attached to the current branch:
 gh pr view [<number>] --json number,title,url,state,headRefName,baseRefName
 ```
 
-If no PR is found, ask the user which PR to target.
+No PR found is a `BLOCKED` (`ship-issue` — Working with the coordinator).
 
 ### 2. Fetch review comments
 
@@ -46,24 +46,23 @@ incorrect concerns:
 | **Won't fix** | Verification did not confirm the problem / out of scope / an existing pattern or already-chosen alternative takes precedence |
 | **Separate issue** | Verified, but a different concern from this PR's — size alone never moves a fix here |
 
-### 4. Report the classification
-
-In one response, in Japanese: the count breakdown, each "won't fix" with its verification
-result, each "separate issue" candidate with a proposed English title (`<type>: <description>`),
-and each "fix" with what will change and where. A "fix" whose resolution involves a judgment
-call — a design choice, or a scope the comment leaves open — is marked as such, with the options.
-
-### 5. Apply the fixes
+### 4. Apply the fixes
 
 Implement every clear-cut "fix" (a verified bug, rule violation, or typo) through the
-implementation lane (`.claude/rules/working-agreement.md` — Roles), validate per `.claude/rules/project-validation.md`, and commit per logical
-unit. Judgment-call fixes wait for the user's answer, then follow the same path. Filing the
-"separate issue" candidates and replying to review threads are separate asks — never do either
-unprompted. Finish by reporting the commits created and any deviation from the classification.
+implementation lane (`.claude/rules/working-agreement.md` — Roles), validate per `.claude/rules/project-validation.md`, commit per logical
+unit, and push. A "fix" whose resolution involves a judgment call — a design choice, or a scope the comment
+leaves open — goes to the coordinator as a `QUESTION` with the options, then follows the same path.
+Reply to a review thread only when the coordinator asks for it.
+
+### 5. Report
+
+The `DONE` to the coordinator holds the count breakdown, each "fix" with what changed and where and
+its commit, each "won't fix" with its verification result, and each "separate issue" candidate with
+a proposed English title (`<type>: <description>`) for the coordinator to file.
 
 ## Notes
 
-- Resolved threads are included by default so the user can re-confirm them; drop them only when the user says so ("skip resolved").
+- Resolved threads are included by default so the coordinator can re-confirm them; drop them only when the coordinator says so ("skip resolved").
 
 ## Arguments
 

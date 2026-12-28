@@ -1,0 +1,34 @@
+[
+  {
+    "query": "司令塔をお願い",
+    "should_trigger": true
+  },
+  {
+    "query": "各エージェントをまとめて",
+    "should_trigger": true
+  },
+  {
+    "query": "Issue #52をPRまで対応して",
+    "should_trigger": true
+  },
+  {
+    "query": "Issue #52を対応して",
+    "should_trigger": true
+  },
+  {
+    "query": "Issue #47の実装をお願い。PRはまだ作らないで",
+    "should_trigger": true
+  },
+  {
+    "query": "レビュー来てたので確認して対応して",
+    "should_trigger": true
+  },
+  {
+    "query": "今の変更をコミットして",
+    "should_trigger": false
+  },
+  {
+    "query": "/ship-issue 52 /path/to/52/brief.md",
+    "should_trigger": false
+  }
+]

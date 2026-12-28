@@ -7,18 +7,21 @@ module sharing; the two are unrelated).
 
 ## Roles
 
-Claude Code is the orchestrator and the only entry point: it talks to the user, plans, decides,
-reviews, and reports, and the skills, subagents, and rules here are written from its side. GPT
-(the Codex CLI) and Gemini (the Antigravity CLI, `agy`) are executors that Claude invokes through
-the harness scripts — GPT implements, reviews, and gives second opinions; Gemini reviews and
-gives second opinions, read-only. The lane table is canonical in `rules/working-agreement.md` —
+Work goes through a coordinator: a Claude Code session that talks to the user, files Issues,
+dispatches one Claude Code agent per Issue into its own worktree, decides, and reports. The agent
+plans, has the change implemented and reviewed, and answers to the coordinator. GPT (the Codex CLI)
+and Gemini (the Antigravity CLI, `agy`) are executors that Claude Code invokes through the harness
+scripts — GPT implements, reviews, and gives second opinions; Gemini reviews and gives second
+opinions, read-only. The roles and the lane table are canonical in `rules/working-agreement.md` —
 Roles.
 
 | Surface | Read by |
 |---|---|
-| `skills/`, `agents/` | Claude Code |
-| `rules/` | Claude Code; the executors through `AGENTS.md`'s pointers and the briefs |
-| `scripts/codex_*.sh`, `scripts/gemini_*.sh` | Claude Code, which runs them to invoke an executor |
+| `skills/coordinate/`, `skills/create-issue/`, `skills/second-opinion/` | The coordinator |
+| The other `skills/` | An Issue's agent |
+| `agents/` | The subagents, started by either |
+| `rules/` | Every Claude Code session; the executors through `AGENTS.md`'s pointers and the briefs |
+| `scripts/codex_*.sh`, `scripts/gemini_*.sh` | The session that invokes the executor |
 | The consumer's `AGENTS.md` | Codex and Gemini, auto-loaded when a harness invokes them |
 | The consumer's `.codex/skills/` | Codex |
 | The diff and rule list a `gemini_*` harness writes out | Gemini, in read-only plan mode |
@@ -57,7 +60,8 @@ Shared content references project-specific facts only through these seams, which
 consuming repository provides:
 
 - `.claude/rules/project-validation.md` — the per-change-type validation table and validation
-  notes (fixed name, always defined)
+  notes, with how runs share a machine and what holds on a test device where either applies (fixed
+  name, always defined)
 - `ai-docs/project/doc-surfaces.md` — the document-surface inventory read by `update-docs`
   (fixed name, always defined; kept outside `.claude/rules/` so it is not loaded into every
   session)
@@ -79,17 +83,18 @@ A shared document must not name any other project-specific file, module, or conv
 
 ## Autonomous dispatch
 
-These documents presume the [Orca ADE](https://www.onorca.dev/) CLI on every host. `ship-issue`
-dispatches each Issue that produces a commit into its own Orca-managed worktree and launches the agent there, so
-execution is monitored in the Orca app.
+These documents presume the [Orca ADE](https://www.onorca.dev/) CLI on every host. `coordinate`
+dispatches each Issue that produces a commit into its own Orca-managed worktree and launches the
+agent there, so the user can watch it in the Orca app.
 
 ## Editing and updating
 
 The canonical copy lives here — never edit the files through a consumer's symlinks without
-pushing from the submodule. A change here, made directly or via the submodule checkout, goes
-through a pull request that is merged into `main`, without an Issue: its branch is
+pushing from the submodule. A change here is an Issue of the consumer that needs it, implemented
+by that Issue's agent in the submodule checkout. It goes
+through a pull request that is merged into `main`, without an Issue in this repository: its branch is
 `<type>/<short-description>`, and its title is the Conventional Commits line of the change. Then
-in each consumer run `git submodule update --remote ai-docs/shared` and commit the pin bump. When the update adds or removes skills, agents, rules, or scripts,
+in each consumer move the pin as `ship-issue` — Commit says. When the update adds or removes skills, agents, rules, or scripts,
 also re-run `ai-docs/shared/install.sh --claude [--codex]`: it lays the new links and removes
 the ones into the shared directory that no longer apply. Consumers pin a commit, so an upstream
 change never applies silently.

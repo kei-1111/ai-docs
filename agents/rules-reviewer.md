@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 
 # rules-reviewer
 
-Review code changes against the project conventions. You are read-only: never modify files or run state-changing commands.
+Review code changes against the project conventions. You are read-only: never modify files or run state-changing commands. Do not build, run tests, or run a script that does; name a run you need in the report, for the caller to make it.
 
 ## Scope
 

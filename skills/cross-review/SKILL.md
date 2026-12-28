@@ -1,6 +1,6 @@
 ---
 name: cross-review
-description: Review the same change through Claude, Codex (GPT), and Gemini in parallel, then reconcile them into a single report (agreements, conflicts, findings unique to each). Use when the user wants several models' review, a multi-reviewer double check, or 「ClaudeとCodexとGeminiでレビューして」「全モデルでレビューして」. For a single opinion from one model, use codex-review or gemini-review.
+description: Review the same change through Claude, Codex (GPT), and Gemini in parallel, then reconcile them into a single report (agreements, conflicts, findings unique to each). Run by an Issue's agent when the coordinator asks for several models' review or a multi-reviewer double check (「ClaudeとCodexとGeminiでレビューして」「全モデルでレビューして」). For a single opinion from one model, use codex-review or gemini-review.
 ---
 
 # Cross review
@@ -39,9 +39,9 @@ Verify every lane's findings the same way (`codex-review` step 3), then bucket t
 - **相違** — lanes assess the same code differently; investigate and take a position
 - **単独** — verified findings from one lane only, labeled Claude / Codex / Gemini
 
-### 4. Present to the user
+### 4. Report
 
-Report per bucket, severity-ordered with `file:line`; include rejected findings with their
+Report to the coordinator per bucket, severity-ordered with `file:line`; include rejected findings with their
 verification result and which lane raised them, any missing lane, plus 推奨アクション
 (修正する / しない / 別 Issue 化).
 

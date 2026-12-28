@@ -1,6 +1,6 @@
 ---
 name: gemini-review
-description: Have Gemini (the Antigravity CLI, agy) review code changes (working tree, branch diff, or a PR) as an independent bug-hunting reviewer. Use when the user asks for a Gemini review or "Geminiにレビューしてもらって" — a single opinion from Gemini alone; for every model's reconciled review use cross-review.
+description: Have Gemini (the Antigravity CLI, agy) review code changes (working tree, branch diff, or a PR) as an independent bug-hunting reviewer. Run by an Issue's agent in its review step, or when the coordinator asks for a Gemini review ("Geminiにレビューしてもらって") — a single opinion from Gemini alone; for every model's reconciled review use cross-review.
 allowed-tools: Bash(scripts/gemini_review.sh:*), Bash(./scripts/gemini_review.sh:*), Bash(git:*), Bash(gh:*), Read(*)
 ---
 
@@ -9,7 +9,7 @@ allowed-tools: Bash(scripts/gemini_review.sh:*), Bash(./scripts/gemini_review.sh
 ## Task overview
 
 Run `scripts/gemini_review.sh` to get an independent review of the current changes from Gemini,
-verify every finding against the actual code, and report the verified result to the user. This
+verify every finding against the actual code, and report the verified result to whoever asked. This
 skill never edits code — Gemini's review is advisory input.
 
 ## Workflow
@@ -40,9 +40,9 @@ minutes and can outlast a foreground command's time limit.
 Same as `codex-review` step 3. Gemini favors recall — expect more findings than the other lanes,
 and more that do not survive verification.
 
-### 4. Present to the user
+### 4. Report
 
-Same structure as `codex-review` step 4, with **自身の見解** covering what Gemini missed.
+Same receiver and structure as `codex-review` step 4, with **自身の見解** covering what Gemini missed.
 
 ## Argument handling
 

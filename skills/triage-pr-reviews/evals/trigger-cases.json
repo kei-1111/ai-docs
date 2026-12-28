@@ -1,7 +1,7 @@
 [
   {
     "query": "レビュー来てたので確認して対応して",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "PR #123のレビューコメントに対応してください",
@@ -9,7 +9,7 @@
   },
   {
     "query": "look at the reviews on my PR and fix them",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "このPRをレビューしてほしい",

@@ -34,10 +34,8 @@ for sc in scripts/*.sh tests/*.sh install.sh; do
 done
 
 while IFS= read -r l; do
-  [ -e "$l" ] || err "dangling symlink: $l -> $(readlink "$l")"
-done <<EOF
-$(find skills agents rules scripts -type l)
-EOF
+  err "dangling symlink: $l -> $(readlink "$l")"
+done < <(find skills agents rules scripts -type l ! -exec test -e {} \; -print)
 
 if grep -rn 'kei-1111\.github\.io\|io\.github\.kei_1111' skills agents rules scripts install.sh README.md; then
   err 'project-specific identifier leaked into shared content (above)'

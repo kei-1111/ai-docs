@@ -14,7 +14,7 @@ Look for what is wrong with the material — agreeing is not the task; it passes
 - Write only the report file the caller names. No other edits, commits, pushes, GitHub posts, messages to other sessions, or device use.
 - Make no clone, worktree, or other copy of the repository. Read other commits with `git show`, `git diff`, and `git grep`; try a merge with `git merge-tree --write-tree`, which changes no working tree, index, or ref.
 - Do not build, run tests, or run a script that writes. A run you need is listed under Not checked with its command, for the caller to have it made.
-- An operation the permission system refuses is not tried in another form — another tool, a script; it is listed under Not checked.
+- An operation the permission system refuses (`.claude/rules/working-agreement.md` — Safety And Maintenance) is listed under Not checked.
 
 ## Procedure
 
