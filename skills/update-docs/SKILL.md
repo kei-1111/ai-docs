@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: Internal documentation-maintenance step — update project documents made stale by an implementation before handoff. Invoked from ship-issue.
+description: Internal documentation-maintenance step — update project documents made stale by an implementation before handoff. Invoked from implement-issue.
 user-invocable: false
 ---
 

@@ -164,8 +164,8 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    - For an Issue stacked on an unmerged PR: the branch it was cut from, and that it opens its PR
      only once the coordinator says that branch has merged and it has itself merged `main`,
      compiled, and run its tests again
-   - What the completion report contains: what was verified at runtime and how, what was not
-     verified, and every state it changed outside the repository
+   - What the completion report contains besides the list in `ship-issue` — Report, when the Issue
+     needs more
 4. **Answer** — when an agent asks, check the claim against the code before deciding — a
    lookup yourself, anything that needs reading across files through an examiner; an
    agent's objection that cites the code outranks the coordinator's first read. Reply with the
@@ -184,8 +184,11 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
 
    An examiner does the reading at each checkpoint and brings back its case; the acceptance is
    the coordinator's. Answer each with an explicit acceptance, or a concrete instruction — what
-   to change and why — after which the agent comes back through the same checkpoint. Answer a
-   plan promptly: the agent is idle until you do.
+   to change and why — after which the agent comes back through the same checkpoint. A plan
+   that has to wait — for a prerequisite PR, or for another worktree editing the same files — is
+   accepted with the start held: the answer names what it waits for, and the later word to start
+   says whether the plan still holds as it is. Answer a plan promptly: the agent is idle until
+   you do.
 
    The worktree keeps changing while the validated diff is examined, and step 6 compares against
    the diff that was accepted. So the agent saves the diff as a file before it sends the
@@ -195,9 +198,14 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    `<base>` is `origin/main`, or the branch the Issue's branch was cut from while that is unmerged:
 
        GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> add -A
-       GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> diff --cached \
+       GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> diff --cached --submodule=diff \
          "$(git -C <worktree-path> merge-base HEAD <base>)" > <scratch>/validated.diff
        GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> write-tree
+
+   Every diff of the change — this snapshot, the one the reviewers read, the staged one checked
+   before a commit, the final one — is taken with `--submodule=diff`, which shows a submodule's changes only
+   once they are committed there: commit them first through `create-commit`, on the branch of the
+   submodule's own pull request, without pushing.
 
    The message also carries the tree id the last command prints: with `git show <tree>:<path>` the
    examiner reads the code around the diff as it was.
@@ -240,7 +248,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    - Two PRs can contradict each other without a textual conflict: one removes or hides what the
      other's new code uses. So after each merge every remaining PR merges `main`, then compiles
      and runs its tests again before its own merge is asked for. Whether its record still holds is
-     the project's rule; where it does not, the record is made again
+     the project's rule; where it does not, its agent makes the record again
 8. **Report** — tell the user, per PR: the outcome, the design verdict and its reason, what
    was verified and what was not, and anything found on the side. Unless a standing approval
    covers the merge, ask for it by giving the command that merges the PR. Every other PR the
@@ -302,9 +310,9 @@ While the user cannot merge, the work goes on:
 
 The coordinator outlives its context window. Record in the session's persistent notes, as they
 happen: each standing instruction from the user in their own words with its date, each
-dispatched worktree with its Issue, PR, and tip, the merge order, each merge hold and what lifts
-it, the holder and state of every shared resource, each question the user has not answered, and
-each examination's verdict with what it was made on — the tip, or the plan or snapshot it read. A
+dispatched worktree with its Issue, PR, and tip, the merge order, each merge hold and each
+held start with what lifts it, the holder and state of every shared resource, each question the
+user has not answered, and each examination's verdict with what it was made on — the tip, or the plan or snapshot it read. A
 user correction of how the coordinator works is recorded the moment it is given, before
 continuing.
 

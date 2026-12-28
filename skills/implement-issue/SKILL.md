@@ -34,7 +34,8 @@ created by `ship-issue`'s dispatch step.
    (`.claude/rules/working-agreement.md` — Roles) with the concrete plan, then review the diff
    yourself; a Small change may instead be edited directly without delegation. When the change
    adds or modifies logic in a testable layer, run this step through the `tdd` skill's
-   red-green-refactor workflow instead of implementing first and testing after
+   red-green-refactor workflow instead of implementing first and testing after. The step ends with
+   `update-docs` over the change, so the documents are validated and reviewed with it
 6. **Validate** — run every applicable row from `.claude/rules/project-validation.md`. With
    `coordinated`, a Medium or Large validated diff is a checkpoint (see below)
 7. **Review** — the same loop at every change size, ending when a round produces no finding
@@ -43,7 +44,8 @@ created by `ship-issue`'s dispatch step.
    round — a reviewer asked to review always finds something, and fixing all of it does not
    converge.
    - Rounds: the independent review lane (`rules-reviewer` and `code-reviewer`) runs every
-     round, kept independent. The first round reads the whole diff; a later round reads what
+     round, kept independent, on the diff the caller hands them (with a submodule in the change:
+     `coordinate`, step 5). The first round reads the whole diff; a later round reads what
      changed since the previous one and what those changes touch.
    - `codex-review` and `gemini-review` run once, on the head the Claude rounds converged on.
      A lane that fails (CLI missing, quota exhausted, empty output) is reported as missing,
@@ -52,14 +54,14 @@ created by `ship-issue`'s dispatch step.
      are the cross-model checks; a Codex review of Codex-written code is a separate-session
      self-review — weigh it accordingly. A fix made for one of their findings is read by Claude
      — its diff, with what it touches — before the loop ends; they do not run again.
-   - Per round: fix verified findings and re-validate, record rejected ones with their
-     verification result, and put judgment calls to the user.
+   - Per round: fix verified findings, with any document a fix makes stale, and re-validate,
+     record rejected ones with their verification result, and put judgment calls to the user.
    - A must-fix finding still present in the third round means the design is in question, not
      the wording: stop and consult — with `coordinated`, the coordinator — instead of looping
      further
 8. **Report** — as text: open with a prose overview of what was changed and why, then changed
-   files, validation results, review rounds with fixed/rejected findings, and any deviation
-   from the Issue with its reason. The HTML report belongs to the outermost `ship-issue`
+   files, validation results, review rounds with fixed/rejected findings, docs updated, and any
+   deviation from the Issue with its reason. The HTML report belongs to the outermost `ship-issue`
    report (`references/report-template.html`) — this step never renders one
 
 ## Change size
@@ -83,9 +85,10 @@ the coordinator two checkpoint messages:
 | Plan — after step 4 | Approach, where each piece of state lives, files touched; for a Large change, the plan Artifact's link | Implement |
 | Validated diff — after step 6 | What changed and why this shape, on which validation it stands, and the saved diff (its path and tree id: `coordinate`, step 5) | Review, without waiting — or straight to Report under `no-review` |
 
-Implementation starts only on the coordinator's explicit acceptance of the plan, and the PR is
-opened only on that of the validated diff. A change request is carried out, re-validated where code changed, and sent back through the same checkpoint. A Small change has
-no checkpoint.
+Implementation starts only on the coordinator's explicit acceptance of the plan — with the
+start held, only on its word to start — and the PR is opened only on that of the validated
+diff. A change request is carried out, re-validated where code changed, and sent back through
+the same checkpoint. A Small change has no checkpoint.
 
 ## Notes
 
