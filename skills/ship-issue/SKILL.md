@@ -47,8 +47,11 @@ way its brief says, and the chain waits where `implement-issue` — Coordinator 
    changes already exist. Per logical unit: stage only that unit's files,
    confirm `git diff --staged` matches the reviewed diff (with a submodule in the change:
    `coordinate`, step 5), and run `create-commit` — repeat until everything reviewed is
-   committed. With no sign-off pause in the chain, self-contained,
-   cherry-pickable units are what keep the work reviewable and reversible
+   committed. With no sign-off pause in the chain, self-contained, cherry-pickable units are
+   what keep the work reviewable and reversible. With a submodule in the change, its reviewed
+   branch goes first — with `coordinated`, once the validated diff is accepted: push it, open its
+   pull request in its own repository, and once that is merged point the submodule at the merged
+   commit and commit that here
 3. **Create PR** — run `create-pr`; a deviation from the Issue is already in the Issue body
    (`.claude/rules/git-workflow.md` — Issues), so the PR Summary names it in one sentence and
    the report does not repeat it
@@ -80,17 +83,18 @@ way its brief says, and the chain waits where `implement-issue` — Coordinator 
      report's overview instead — so the execution context lives with the PR, not only in the
      session
 
-6. **Watch** — the step-5 report never waits for CI: deliver it as soon as the push is up, then
-   keep tracking the PR in the background with scheduled wakeups until every check is green and the branch is
-   conflict-free, reporting follow-up results as they land. This watch covers CI and conflicts
-   only; PR review comments always enter through `triage-pr-reviews`:
+6. **Watch** — track the PR in the background with scheduled wakeups from the moment it is open
+   until every check is green and the branch is conflict-free. The step-5 report waits for the
+   record of step 4 when one is needed, never for CI; after it, keep reporting follow-up results
+   as they land. This watch covers CI and conflicts only; PR review comments always enter through `triage-pr-reviews`:
    - CI failure: check it first. A known infra flake (per the project CI rule, when one
      exists) is rerun; a code-caused failure is investigated and reported with the failing output
-   - Conflict with `main`: merge `main`, resolve, re-run the narrowest relevant validation
-     (plus the project's app-verification skill, when one exists and code changed), and push.
-     With `coordinated`, report the conflict to the coordinator and merge `main` only when it
-     says so. A conflict needing more than a mechanical
-     merge — semantic choices between both sides — is a question to whoever the chain answers to
+   - Conflict with `main`: with `coordinated`, report it to the coordinator with a `QUESTION` and
+     go on only when it says to merge. Merge `main`, resolve, re-run the narrowest relevant
+     validation (plus the project's app-verification skill, when one exists and code changed),
+     and push.
+     A conflict needing more than a mechanical merge — semantic choices between both sides — is a
+     question to whoever the chain answers to
      (`.claude/rules/working-agreement.md` — While Editing, escalate when stuck)
 
 If an inner step fails or the user stops the chain, report what completed and what remains.

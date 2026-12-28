@@ -44,7 +44,7 @@ created by `ship-issue`'s dispatch step.
    round — a reviewer asked to review always finds something, and fixing all of it does not
    converge.
    - Rounds: the independent review lane (`rules-reviewer` and `code-reviewer`) runs every
-     round, kept independent, on the diff the caller hands them (with a submodule in the change:
+     round, kept independent, on the diff you hand them (with a submodule in the change:
      `coordinate`, step 5). The first round reads the whole diff; a later round reads what
      changed since the previous one and what those changes touch.
    - `codex-review` and `gemini-review` run once, on the head the Claude rounds converged on.
@@ -54,7 +54,7 @@ created by `ship-issue`'s dispatch step.
      are the cross-model checks; a Codex review of Codex-written code is a separate-session
      self-review — weigh it accordingly. A fix made for one of their findings is read by Claude
      — its diff, with what it touches — before the loop ends; they do not run again.
-   - Per round: fix verified findings, with any document a fix makes stale, and re-validate,
+   - Per round: fix verified findings and any document a fix makes stale, then re-validate;
      record rejected ones with their verification result, and put judgment calls to the user.
    - A must-fix finding still present in the third round means the design is in question, not
      the wording: stop and consult — with `coordinated`, the coordinator — instead of looping

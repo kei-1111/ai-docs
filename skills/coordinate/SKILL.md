@@ -187,8 +187,8 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    to change and why — after which the agent comes back through the same checkpoint. A plan
    that has to wait — for a prerequisite PR, or for another worktree editing the same files — is
    accepted with the start held: the answer names what it waits for, and the later word to start
-   says whether the plan still holds as it is. Answer a plan promptly: the agent is idle until
-   you do.
+   says whether the plan still holds as it is. The agent merges `main` before it starts. Answer
+   a plan promptly: the agent is idle until you do.
 
    The worktree keeps changing while the validated diff is examined, and step 6 compares against
    the diff that was accepted. So the agent saves the diff as a file before it sends the
@@ -203,12 +203,15 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
        GIT_INDEX_FILE=<scratch>/index git -C <worktree-path> write-tree
 
    Every diff of the change — this snapshot, the one the reviewers read, the staged one checked
-   before a commit, the final one — is taken with `--submodule=diff`, which shows a submodule's changes only
-   once they are committed there: commit them first through `create-commit`, on the branch of the
-   submodule's own pull request, without pushing.
+   before a commit, the final one — is taken with `--submodule=diff`, which shows a submodule's
+   changes in full only once they are committed there: commit them first through
+   `create-commit`, on the branch of the submodule's own pull request, without pushing. What
+   follows the review is in `ship-issue` — Commit.
 
    The message also carries the tree id the last command prints: with `git show <tree>:<path>` the
-   examiner reads the code around the diff as it was.
+   examiner reads the code around the diff as it was. A path inside a submodule is read with
+   `git -C <submodule> show <commit>:<path>`, its commit being the one `git ls-tree <tree>
+   <submodule>` prints.
 
    The snapshot of the diff that was accepted is the one step 6 compares the final tip's diff
    against, each from its own merge-base.
