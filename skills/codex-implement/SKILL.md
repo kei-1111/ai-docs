@@ -1,13 +1,13 @@
 ---
 name: codex-implement
-description: Direct an implementation as Claude (plan, brief, review, validate) while the Codex CLI — GPT, model pinned in scripts/codex_model.sh — executes it. Use when the user asks to have Codex or GPT implement something, delegate or offload the implementation, "GPTに実装させて", "Codexに実装して", "実装を任せて", or wants the director/implementer split between the two models for a change with a clear plan.
+description: Direct an implementation as Claude (plan, brief, review, validate) while the Codex CLI — GPT, model pinned in scripts/codex_model.sh — executes it. Run by an Issue's agent for a change whose plan is accepted and settled enough that the spec determines the code (「GPTに実装させて」, 「Codexに実装して」).
 ---
 
 # Implement by Codex
 
 ## Task overview
 
-Split one implementation between the two models: Claude stays the director — scoping, planning, briefing, reviewing, validating — while Codex (the model pinned in `scripts/codex_model.sh`, via the `codex-implementer` subagent) does the code editing. The result is a validated working-tree change; committing and the PR are separate steps (`create-commit` / `create-pr`).
+Split one implementation between the two models: Claude stays the director — planning, briefing, reviewing, validating — while Codex (the model pinned in `scripts/codex_model.sh`, via the `codex-implementer` subagent) does the code editing. The result is a validated working-tree change; committing and the PR are separate steps (`create-commit` / `create-pr`).
 
 ## When to delegate — and when not
 
@@ -15,15 +15,16 @@ Delegate to Codex when the plan is settled enough that the spec determines the c
 
 ## Workflow
 
-1. **Scope and plan** — investigate impact, read the applicable `.claude/rules/*.md` and the nearest analogous code, and settle target files, approach, and validation. For large or ambiguous changes, present the plan and wait for approval first.
+1. **Start from the accepted plan** (`implement-issue` — Checkpoints) — it settles target files, approach, and validation. What it leaves open for the brief is read from the applicable `.claude/rules/*.md` and the nearest analogous code.
 2. **Write the brief** — `codex exec` opens a fresh session with no memory of this conversation, so the brief must be self-contained:
    - Goal and target files, by path
    - Approach step by step, naming the analogous pattern to follow (by path)
    - Constraints, transferred mechanically rather than from recall (Codex auto-loads only `AGENTS.md`, not `.claude/rules/`): run `scripts/list_matching_rules.sh <planned target files>` to enumerate the applicable rules (always-loaded + `paths:`-matched), and inline each rule's applicable sections into the brief; end the brief with the list of rules it covers so the implementer can echo it back
    - Any project skill the change should follow, named — not inlined: Codex discovers `.codex/skills/` at startup and loads a named skill itself
    - What NOT to touch
-3. **Delegate** — write the brief to a file (scratchpad or temp directory) and pass its path, plus
-   the narrowest verification command selected from `.claude/rules/project-validation.md`, to the
+3. **Delegate** — write the brief to a file in the working folder and pass its path, plus
+   the narrowest verification command selected from `.claude/rules/project-validation.md`, in the
+   form this session would run it in (`implement-issue` — step 5), to the
    `codex-implementer` subagent. The harness
    compiles the result on the host and feeds failures back into the same Codex session
    automatically. Delegate one brief at a time — parallel runs share the working tree and corrupt
@@ -36,13 +37,10 @@ Delegate to Codex when the plan is settled enough that the spec determines the c
 
 ## Notes
 
-- **No silent fallback**: if the Codex CLI is unavailable, report it and ask whether to continue on Claude — never switch silently.
-- **Language**: report to the user in Japanese, matching the rest of the project workflow.
+- **No silent fallback**: if the Codex CLI is unavailable, the change goes to Claude (`.claude/rules/working-agreement.md` — Roles), and the completion report says so.
 
 ## Argument handling
 
 | Argument | Behavior |
 |----------|----------|
-| Issue number / URL | Fetch it (`gh issue view`) and use it as the change spec |
-| Free-form change description | Use it as the change spec |
-| (none) | Ask what should be implemented |
+| Path to the accepted plan | Use it as the change spec |

@@ -1,6 +1,6 @@
 ---
 name: second-opinion
-description: Ask GPT (the Codex CLI) and Gemini (the Antigravity CLI) in parallel for a second opinion on the current discussion — implementation approach, written code, or design decision — and compare their views with Claude's. Use when the user asks for a second opinion, "look at this from another angle", another agent's or model's take (「別エージェントにも聞いてほしい」「GPTとGeminiの意見も聞いて」), or names one model (「Codexの意見も聞いてみて」「Geminiに聞いて」) — then ask that model only.
+description: Ask GPT (the Codex CLI) and Gemini (the Antigravity CLI) in parallel for a second opinion on the current discussion — implementation approach, written code, or design decision — and compare their views with Claude's. Used by the coordinator, for a decision of its own or when the user asks for a second opinion, "look at this from another angle", another agent's or model's take (「別エージェントにも聞いてほしい」「GPTとGeminiの意見も聞いて」), or names one model (「Codexの意見も聞いてみて」「Geminiに聞いて」) — then ask that model only. An Issue's agent that is unsure of a design sends a `QUESTION` instead.
 allowed-tools: Bash(scripts/codex_exec.sh:*), Bash(./scripts/codex_exec.sh:*), Bash(scripts/gemini_exec.sh:*), Bash(./scripts/gemini_exec.sh:*), Read(*), Write
 ---
 
@@ -9,7 +9,7 @@ allowed-tools: Bash(scripts/codex_exec.sh:*), Bash(./scripts/codex_exec.sh:*), B
 ## Task overview
 
 Forward the current question to GPT and Gemini in non-interactive, read-only mode, then put
-their views next to Claude's own so the user can make the call. This skill never edits code —
+their views next to Claude's own so the coordinator can decide. This skill never edits code —
 both responses are advisory input. When the user names one model, ask only that one.
 
 ## Workflow
@@ -52,7 +52,7 @@ never silently dropped; the other's answer still stands.
 - Compare the three: where GPT and Gemini agree, where they differ, and what Claude sees that
   both missed.
 
-### 4. Present to the user
+### 4. Conclude
 
 - **GPT の見解**: 3–5 bullets
 - **Gemini の見解**: 3–5 bullets
@@ -71,4 +71,3 @@ never silently dropped; the other's answer still stands.
 | Free-form question | `Is this MVI design OK?` | Compose background context, then ask both models |
 | Free-form with file references | `Look at SomeScreen.kt and suggest improvements` | Both models read the named files themselves |
 | A named model | `Geminiに聞いて` | Ask that model only |
-| (none) | — | Ask the user what they want an opinion on |

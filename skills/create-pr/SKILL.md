@@ -28,7 +28,7 @@ Follow `.claude/rules/git-workflow.md` — Pull Requests (read it first):
    - Verification shows up solely as the template's checklist states, with what could not be
      validated named under it
    - For a user-visible UI change, capture Before and After images of the affected screens by
-     driving the running product, reference the image files where the template places them, and
+     driving the running product (on a device, once the coordinator has handed it over), reference the image files where the template places them, and
      pass each to the repeatable `--attach` flag (`gh pr create --attach <image>`) — gh uploads
      the files and rewrites the references in place
 
