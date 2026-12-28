@@ -86,9 +86,9 @@ the coordinator two checkpoint messages:
 | Validated diff — after step 6 | What changed and why this shape, on which validation it stands, and the saved diff (its path and tree id: `coordinate`, step 5) | Review, without waiting — or straight to Report under `no-review` |
 
 Implementation starts only on the coordinator's explicit acceptance of the plan — with the
-start held, only on its word to start — and the PR is opened only on that of the validated
-diff. A change request is carried out, re-validated where code changed, and sent back through
-the same checkpoint. A Small change has no checkpoint.
+start held, only on its word to start, and after merging `main` — and the PR is opened only on
+that of the validated diff. A change request is carried out, re-validated where code changed, and
+sent back through the same checkpoint. A Small change has no checkpoint.
 
 ## Notes
 

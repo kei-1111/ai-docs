@@ -49,9 +49,10 @@ way its brief says, and the chain waits where `implement-issue` — Coordinator 
    `coordinate`, step 5), and run `create-commit` — repeat until everything reviewed is
    committed. With no sign-off pause in the chain, self-contained, cherry-pickable units are
    what keep the work reviewable and reversible. With a submodule in the change, its reviewed
-   branch goes first — with `coordinated`, once the validated diff is accepted: push it, open its
-   pull request in its own repository, and once that is merged point the submodule at the merged
-   commit and commit that here
+   branch goes first, once the validated diff is accepted where that checkpoint applies: push it,
+   open its pull request in its own repository, and ask whoever the chain answers to for the merge
+   (with `coordinated`, a `QUESTION` that names the pull request). Once it is merged, point the
+   submodule at the merged commit and commit that here
 3. **Create PR** — run `create-pr`; a deviation from the Issue is already in the Issue body
    (`.claude/rules/git-workflow.md` — Issues), so the PR Summary names it in one sentence and
    the report does not repeat it
@@ -92,9 +93,8 @@ way its brief says, and the chain waits where `implement-issue` — Coordinator 
    - Conflict with `main`: with `coordinated`, report it to the coordinator with a `QUESTION` and
      go on only when it says to merge. Merge `main`, resolve, re-run the narrowest relevant
      validation (plus the project's app-verification skill, when one exists and code changed),
-     and push.
-     A conflict needing more than a mechanical merge — semantic choices between both sides — is a
-     question to whoever the chain answers to
+     and push. A conflict needing more than a mechanical merge — semantic choices between both
+     sides — is a question to whoever the chain answers to
      (`.claude/rules/working-agreement.md` — While Editing, escalate when stuck)
 
 If an inner step fails or the user stops the chain, report what completed and what remains.
