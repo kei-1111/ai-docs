@@ -15,7 +15,7 @@ Run `codex exec` in non-interactive mode to get an independent code review of th
 ### 1. Determine the review target
 
 - Argument is a PR number/URL → that PR (`gh pr view <n>`, `gh pr diff <n>`)
-- No argument → uncommitted changes if any — `git status --porcelain` / `git diff HEAD` plus untracked files (`git ls-files --others --exclude-standard`; their full contents are part of the target, not just the diff) — otherwise the current branch vs `main`: fetch first and diff against the remote-tracking ref (`git fetch origin main`, then `git diff origin/main...HEAD`); the local `main` ref may be stale
+- No argument → uncommitted changes if any — `git status --porcelain` / `git diff --submodule=diff HEAD` plus untracked files (`git ls-files --others --exclude-standard`; their full contents are part of the target, not just the diff) — otherwise the current branch vs `main`: fetch first and diff against the remote-tracking ref (`git fetch origin main`, then `git diff --submodule=diff origin/main...HEAD`); the local `main` ref may be stale
 
 State the chosen target explicitly in the final report.
 

@@ -28,14 +28,14 @@ if [ -n "$pr" ]; then
   changed=$(gh pr diff "$pr" --name-only 2>/dev/null) ||
     { echo 'WARNING: gh pr diff failed; rule enumeration skipped' >&2; changed=''; pr_files_unknown=1; }
 elif [ -n "$(git status --porcelain)" ]; then
-  target_desc='the UNCOMMITTED working-tree changes — inspect them yourself with: git status --porcelain, git diff HEAD, and read untracked files in full (git ls-files --others --exclude-standard)'
+  target_desc='the UNCOMMITTED working-tree changes — inspect them yourself with: git status --porcelain, git diff --submodule=diff HEAD, and read untracked files in full (git ls-files --others --exclude-standard)'
   changed=$(
     git diff HEAD --name-only
     git ls-files --others --exclude-standard
   )
 else
   git fetch origin main -q || die 'git fetch origin main failed'
-  target_desc='the current branch vs origin/main — inspect it yourself with: git diff origin/main...HEAD'
+  target_desc='the current branch vs origin/main — inspect it yourself with: git diff --submodule=diff origin/main...HEAD'
   changed=$(git diff origin/main...HEAD --name-only)
 fi
 [ -n "$changed" ] || [ "$pr_files_unknown" -eq 1 ] || die 'nothing to review for the chosen target'
