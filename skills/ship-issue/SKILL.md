@@ -47,8 +47,11 @@ with the coordinator — it never reimplements an inner skill's logic.
 5. **Ready** — when the coordinator says so, mark the PR ready for review with `gh pr ready`
    (`.claude/rules/git-workflow.md` — Pull Requests)
 6. **Watch** — from then on, track the PR in the background with scheduled wakeups until the branch
-   is conflict-free and every check is green but one that reports the record of step 7. This watch covers CI and conflicts only; the
-   review comments on the PR are the coordinator's to read (`coordinate`, step 6):
+   is conflict-free, every check is green but one that reports the record of step 7, no requested
+   review is still to arrive, and every comment a reviewer left is fixed or rejected:
+   - Review comments, in the review's own text and on lines of the diff: treat each as
+     `implement-issue`, step 7 treats a finding of `codex-review`. Push the fixes together, with that
+     of a CI failure when there is one: each push can bring a further review
    - CI failure: investigate it first and report it with the failing output in a `QUESTION`. A known
      infra flake (per the project CI rule, when one exists) is rerun (`gh run rerun`) only once the
      coordinator agrees
@@ -59,11 +62,13 @@ with the coordinator — it never reimplements an inner skill's logic.
      sides — is a `QUESTION` of its own
      (`.claude/rules/working-agreement.md` — While Editing, escalate when stuck)
 7. **Record** — when the project's git rules make the merge depend on a runtime-verification record
-   for this PR, make it once step 6 has ended, so that no fix of a CI failure voids it. Ask for the
-   shared resource it needs with a `QUESTION` that names the PR. Once the record is green, the PR gets
+   for this PR, make it once step 6 has ended, so that no fix made there voids it. Ask for the
+   shared resource it needs with a `QUESTION` that names the PR and the review comments rejected in
+   step 6, each with its reason. Once the record is green, the PR gets
    no commit except the fix of a finding or a merge of `main`
-8. **Report the result** — send a further `DONE` with the head commit, the state of its checks, and
-   the record when one is needed. A push after it takes the PR through steps 6 to 8 again
+8. **Report the result** — send a further `DONE` with the head commit, the state of its checks,
+   the record when one is needed, and the review comments of step 6: those fixed, and those rejected,
+   each with its reason. A push after it takes the PR through steps 6 to 8 again
 
 If an inner step fails, a `BLOCKED` says what completed and what remains; when the coordinator stops
 the chain, a `DONE` does.
