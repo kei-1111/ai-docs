@@ -32,7 +32,8 @@ Roles.
 skills/<name>/SKILL.md    workflow skills (Agent Skills format)
 agents/<name>.md          Claude Code subagents (native subagent files)
 rules/*.md                project-agnostic rule cores (working-agreement, git-workflow)
-scripts/*.sh              helper scripts the skills and agents invoke
+scripts/*.sh              helpers for skills and agents, and the push guard check consumers run
+.claude/settings.json     this repository's own settings, with the canonical push guard entry
 tests/*.sh                script tests, run by CI (not linked into consumers)
 install.sh                lays the consumer-side symlinks (--claude / --codex)
 ```
@@ -76,10 +77,49 @@ consuming repository provides:
   against them
 - Project rule overlays (`*.project.md`) for seams of the rule cores — commit scopes,
   test-suite mapping, hooks, project invariants
+- [Push guard](#push-guard) — the consumer copies `env.GIT_CONFIG_PARAMETERS` from this
+  repository's `.claude/settings.json` into its own `.claude/settings.json` and calls
+  `scripts/test_push_to_main_guard.sh` in its own check. With the call but no entry, the
+  check fails and names the file. Without the call, nothing reports a missing entry because
+  the shared layer cannot see its consumers.
 - Conditional references ("when the project defines one") — e.g. a TDD rule
   (`.claude/rules/tdd.md`), architecture documents, or a project `verify-app`-style skill
 
 A shared document must not name any other project-specific file, module, or convention.
+
+## Push guard
+
+- Every git command in a Claude Code session, including one typed with `!`, gets a configured
+  `pre-push` hook. It refuses a push that updates or deletes `main` on a hosted repository.
+  A remote that is a path on this disk passes so tests can push to scratch repositories.
+- Each repository needs its own copy because Claude Code reads committed settings per
+  repository and nothing here writes them.
+- A consumer may append to the refusal message, for example to point to its own decision
+  record. Keep the beginning, which the check looks for.
+- Each change to the entry here comes with a push form in the check that the old entry
+  fails. Consumers that call the check learn of the change when they move their pin.
+- Run in a Claude Code session, the check also judges the value that session holds, which
+  another repository's entry or another settings file may have set. It does not see git
+  configuration elsewhere that disables the hook.
+- The hook needs git 2.54 or later. An older git silently ignores it. The check fails if
+  the first `git` on `PATH` is older. It only lists an older git found by a login shell or
+  at `/usr/bin/git`.
+- The check's trial pushes stay in a temporary folder: a hook of its own stops a push whose
+  folder or resolved destination lies outside, and where git does not run that hook, because
+  of the value judged or a login shell's profile, the check fails without running the push.
+  It does not confine the value it judges, which holds a command that git runs.
+- The entry applies only to a session opened at the repository root, once the folder is
+  trusted. It does not reach a session opened in a subfolder. A session opened in a
+  submodule needs the entry in the submodule's own repository.
+- Saving a new or changed entry updates a running session. A removed entry stays in effect
+  until the session restarts.
+- Turning hooks off (`--no-verify`, or git configuration that disables the hook), a cleared
+  environment, and anything that pushes outside `git push` get past the hook. So does
+  `git push --mirror` from a repository without a local `main`, which deletes the remote's.
+  The boundary is a GitHub ruleset on `main` that accepts changes only through a pull
+  request. Each repository sets its own.
+- `GIT_CONFIG_PARAMETERS` uses git's internal format. If a git version changes it, the
+  session's git commands fail with "bogus format". Remove the entry and restart the session.
 
 ## Autonomous dispatch
 
@@ -116,3 +156,4 @@ scripts.
 `tests/list_added_comments_test.sh`, also run by CI, checks the added-comment scan per language.
 `tests/review_target_test.sh`, also run by CI, checks what the Codex and Gemini review harnesses take as
 their target.
+`scripts/test_push_to_main_guard.sh`, also run by CI, checks this repository's push guard.

@@ -9,9 +9,8 @@
 #             .claude/rules/<core>.md, scripts/<sc>.sh
 #   --codex   link .codex/skills/<name> for the skills Codex uses while implementing
 #
-# After installing, the consumer still provides by hand the fixed-name files
-# .claude/rules/project-validation.md, ai-docs/project/doc-surfaces.md and
-# AGENTS.md (see README.md — Consumer contract).
+# After installing, the consumer still provides by hand what README.md —
+# Consumer contract lists.
 #
 # On a name collision with an existing real file the script stops at that link;
 # move the file aside and re-run — link() is idempotent, so completed links are
@@ -104,4 +103,4 @@ fi
 [ -n "$do_claude" ] && prune .claude/skills .claude/agents .claude/rules scripts
 [ -n "$do_codex" ] && prune .codex/skills
 
-printf '\nDone. Remaining manual steps: the fixed-name files (project-validation.md, doc-surfaces.md, AGENTS.md) — see %s/README.md\n' "$shared_dir"
+printf '\nDone. Remaining manual steps: the fixed-name files (project-validation.md, doc-surfaces.md, AGENTS.md), the push guard entry in .claude/settings.json, and a call to scripts/test_push_to_main_guard.sh in your own check — see %s/README.md\n' "$shared_dir"
