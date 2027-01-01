@@ -24,7 +24,8 @@ hands over — a PR, a report, an answer — is treated as a claim to refute, no
 |---|---|
 | Design, split, procedure — any judgment call an agent raises | Coordinator: decide and answer, with the reason |
 | How the product looks or feels to its user; a shape that goes beyond the Issue's scope | User: ask, with options and a recommendation |
-| Filing an Issue, merging a PR, anything that spends money or leaves the repository | User, unless they granted a standing approval for that kind of change |
+| Merging a change to what `ai-docs/shared/` holds | Coordinator, on its own reading of the diff |
+| Filing an Issue, merging a PR of the project, anything that spends money or leaves the repository | User, unless they granted a standing approval for that kind of change |
 | Adding a guardrail | User: ask, with options and a recommendation (`.claude/rules/working-agreement.md` — While Editing) |
 
 A design question is settled against the user's stated principles — their standing instructions
@@ -46,9 +47,10 @@ coordinator.
 | Work | Done by |
 |---|---|
 | Implementation, fixes, rework, runtime verification | The Issue's worktree agent, in the user's sight in the Orca app |
+| Implementing a change to what `ai-docs/shared/` holds, which has no Issue (step 1) | A subagent |
 | Reading a plan, a diff, or a PR against the evidence | An examiner |
 | Questioning the examiner's report, deciding, answering the agent, reporting to the user | The coordinator |
-| Reading the plan and the diff of a Small change (`implement-issue` — Small changes), and a plan that carries no design (below) | The coordinator |
+| Reading the plan and the diff of a Small change (`implement-issue` — Small changes), and a plan that carries no design (below); the diff of a change to what `ai-docs/shared/` holds | The coordinator |
 
 A plan is examined like a diff, and before the implementation it describes: an agent's plan
 checkpoint goes to an examiner, and the agent holds the planned work until the result is back.
@@ -142,7 +144,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    Everything an Issue needs after the dispatch — a fix, a rework, a further verification the
    coordinator asks for — goes to the agent in that Issue's worktree, where the user can watch
    it in the Orca app. The coordinator does not hand such work to a subagent of its own
-   session: that runs out of the user's sight. What its subagents do is read, never change
+   session: that runs out of the user's sight. In an Issue's work its subagents read, never change
    (Who reads what).
 
    The coordinator and the agents talk by `SendMessage`; `ListAgents` shows an agent's
@@ -251,9 +253,9 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
      and runs its tests again before its own merge is asked for. Whether its record still holds is
      the project's rule; where it does not, its agent makes the record again
 8. **Report** — tell the user, per PR: the outcome, the design verdict and its reason, what
-   was verified and what was not, and anything found on the side. Unless a standing approval
-   covers the merge, ask for it by giving the command that merges the PR. Every other PR the
-   report names has merged, merges under a standing approval, or is still in progress, and the
+   was verified and what was not, and anything found on the side. Unless the merge is
+   the coordinator's to decide or a standing approval covers it, ask for it by giving the command
+   that merges the PR. Every other PR the report names has merged, merges under a standing approval, or is still in progress, and the
    report says which. Keep every question still waiting on the user in one numbered list, repeated at the end
    of each report until answered.
 
@@ -282,8 +284,8 @@ holds the resource and that nothing runs on it; when it comes back, the next in 
 right away, so that it does not stand idle. The answer that hands a device over names it by its
 serial.
 
-No subagent of the coordinator makes a clone, a copy, or an extra worktree of the repository; how
-to read other commits and try a merge without one is canonical in the `examiner` agent file.
+No subagent of the coordinator makes a clone, a copy, or an extra worktree of the project's
+repository; how to read other commits and try a merge without one is canonical in the `examiner` agent file.
 
 When the machine itself runs short:
 
