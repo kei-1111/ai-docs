@@ -138,6 +138,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    | See every worktree with its branch and linked Issue | `orca worktree list` |
    | Read the agent's terminal, when a message did not arrive | `orca terminal read --terminal <handle>` |
    | Write to it, when a message does not reach it | `orca terminal send --terminal <handle> --text "<message>" --enter` |
+   | Compact its context, on its `COMPACT-READY` | `orca terminal send --terminal <handle> --text "/compact Read <file> before going on." --enter` |
    | Wait for it to go idle | `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms <ms>` |
    | Start a new agent in the worktree when its agent has exited | `orca agent launch --agent claude --model opus --worktree "path:<worktree-path>" --prompt "/ship-issue <N> <brief-path>" --json` |
    | Remove the worktree after the merge | `orca worktree rm --worktree "path:<worktree-path>" --delete-branch` |
@@ -149,11 +150,16 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    (Who reads what).
 
    The coordinator and the agents talk by `SendMessage`; `ListAgents` shows an agent's
-   session once it has started. The agent writes of its own accord, in the four kinds of message
+   session once it has started. The agent writes of its own accord, in the kinds of message
    `ship-issue` — Working with the coordinator names, so the coordinator neither asks it for
    progress nor reads its terminal to follow
    it. The terminal is the fallback for a message that does not arrive; after writing there, read
    it back to confirm the text landed.
+
+   On a `COMPACT-READY`, check that the file it names states the work as it is now, then send the
+   compaction to the agent's terminal; the handle is the one from the launch, or from
+   `orca terminal list`. A compaction starts no turn: when no answer or background command is
+   about to wake the agent, tell it to go on.
 
    An agent can stop without being able to say so: at a permission prompt, at a usage limit, after
    a crash, or because its first instruction never arrived. `ListAgents` shows whether each session
@@ -332,9 +338,10 @@ continuing.
 The exchanges with the agents fill the coordinator's context: each response gets slower, and old
 decisions are pushed out. The coordinator cannot compact its own context, so it asks the user to:
 
-- When: a batch of merges is in, every question the user has not answered is in the notes, no
-  examination is running, and every agent that waits for an answer from the coordinator has it, or
-  its question is one of those in the notes. Not before
+- When: at the points `.claude/rules/working-agreement.md` — Waiting And Compacting names, once
+  every question the user has not answered is in the notes, no examination is running, and every
+  agent that waits for an answer from the coordinator has it, or its question is one of those in the
+  notes
 - Before asking, it brings the notes above up to date
 - With the request it gives the user the text to pass along with the compaction, saying what the
   summary has to keep
