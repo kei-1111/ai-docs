@@ -1,6 +1,6 @@
 ---
 name: ship-issue
-description: Take a GitHub Issue from its dispatched worktree to an opened pull request and a completion report to the coordinator. Started by the coordinator's dispatch prompt (`coordinate` — Dispatch).
+description: Take a GitHub Issue from its dispatched worktree to a pull request the user can decide to merge, reporting to the coordinator. Started by the coordinator's dispatch prompt (`coordinate` — Dispatch).
 disable-model-invocation: true
 ---
 
@@ -34,11 +34,7 @@ with the coordinator — it never reimplements an inner skill's logic.
    branch only as Working with the coordinator says; a deviation
    from the Issue is already in the Issue body (`.claude/rules/git-workflow.md` — Issues), so the PR
    Summary names it in one sentence and the report does not repeat it
-4. **Record** — when the project's git rules make the merge depend on a runtime-verification record
-   for this PR, make it before the report. Ask for the shared resource it needs with a `QUESTION`
-   that names the opened PR. Once the record is green, the PR gets no commit except the fix of a
-   finding or a merge of `main`
-5. **Report** — send the coordinator the `DONE`. It holds:
+4. **Report** — send the coordinator the `DONE`. It holds:
    - The PR and its head commit, the validation run against that commit, and the commit the review
      loop ended on
    - What was verified at runtime and how; what was not verified, a review lane that did not run
@@ -48,20 +44,26 @@ with the coordinator — it never reimplements an inner skill's logic.
    - An implementation that went to Claude because the Codex CLI was unavailable
    - Every state changed outside the repository, and the state each shared resource is in
    - What the brief asks for besides
-6. **Watch** — track the PR in the background with scheduled wakeups from the moment it is open
-   until every check is green and the branch is conflict-free. The report waits for the
-   record of step 4 when one is needed, never for CI; after it, a follow-up result that needs the
-   coordinator is sent as it lands, as a further `DONE`. This watch covers CI and conflicts only; PR review comments
+5. **Ready** — when the coordinator says so, mark the PR ready for review with `gh pr ready`
+   (`.claude/rules/git-workflow.md` — Pull Requests)
+6. **Watch** — from then on, track the PR in the background with scheduled wakeups until the branch
+   is conflict-free and every check is green but one that reports the record of step 7. This watch covers CI and conflicts only; PR review comments
    enter through `triage-pr-reviews`, when the coordinator asks for it:
-   - CI failure: check it first. A known infra flake (per the project CI rule, when one
-     exists) is rerun; a code-caused failure is investigated and reported with the failing output in a
-     `QUESTION`
+   - CI failure: investigate it first and report it with the failing output in a `QUESTION`. A known
+     infra flake (per the project CI rule, when one exists) is rerun (`gh run rerun`) only once the
+     coordinator agrees
    - Conflict with `main`: report it with a `QUESTION` and
      go on only when the coordinator says to merge. Merge `main`, resolve, re-run the narrowest relevant
      validation (plus the project's app-verification skill, when one exists and code changed),
      and push. A conflict needing more than a mechanical merge — semantic choices between both
      sides — is a `QUESTION` of its own
      (`.claude/rules/working-agreement.md` — While Editing, escalate when stuck)
+7. **Record** — when the project's git rules make the merge depend on a runtime-verification record
+   for this PR, make it once step 6 has ended, so that no fix of a CI failure voids it. Ask for the
+   shared resource it needs with a `QUESTION` that names the PR. Once the record is green, the PR gets
+   no commit except the fix of a finding or a merge of `main`
+8. **Report the result** — send a further `DONE` with the head commit, the state of its checks, and
+   the record when one is needed. A push after it takes the PR through steps 6 to 8 again
 
 If an inner step fails, a `BLOCKED` says what completed and what remains; when the coordinator stops
 the chain, a `DONE` does.
@@ -77,7 +79,7 @@ names, by `SendMessage`; the first line is the kind and the Issue number.
 | `QUESTION` | A decision that the Issue, the rules, and the code leave open; a shape that goes beyond the Issue; a new guardrail or heavy dependency; a shared resource | Wait for the answer, going on with the work that does not depend on it |
 | `BLOCKED` | Work that cannot go on: an operation refused, a precondition that does not hold | Wait |
 | `CHECKPOINT` | The plan and the validated diff; where the work goes on from after a restart; a shared resource returned; a notice the project's rules ask for | The plan and the diff: as `implement-issue` — Checkpoints says. The others need no answer |
-| `DONE` | The completion report (step 5); the report of further work the coordinator asked for, of a later result, or of a chain it stopped | Only step 6 and what the coordinator asks for remain |
+| `DONE` | The completion report (step 4); the result after the PR is marked ready (step 8); the report of further work the coordinator asked for, of a later result, or of a chain it stopped | After step 4, wait for the word to mark the PR ready; after step 8, only what the coordinator asks for remains |
 
 - No message only reports progress, and no plan or report is published as an Artifact.
 - When a message arrives from another coordinator session that takes over, the agent answers to

@@ -30,6 +30,7 @@ create-commit / create-issue / create-pr / triage-pr-reviews skills. Project-spe
 ## Pull Requests
 
 - Title: the corresponding Issue title verbatim; base branch is always `main`
+- An Issue's agent opens its PR as a draft and marks it ready for review on the coordinator's word, never on its own judgment, once the validation, the review loop, and the runtime verification the change needs are done: an open PR that is not a draft is one the user can decide to merge. A project may run no CI on a draft; CI then runs when the PR is marked ready and on every push after that. The steps from there: `ship-issue` — Ready
 - Body follows `.github/PULL_REQUEST_TEMPLATE.md` (canonical — its inline comments state which optional sections apply)
 - Bodies stay at overview level: one bullet per aspect of the change and its impact — never enumerate what the diff already shows (files, symbols, renames), never restate the linked Issue; name a symbol only when the impact statement needs it
 - Whatever explains one place in the diff — a choice the code cannot express that neither the Issue nor a commit message answers — is a self-review comment on that diff line, admitted by the same test as a source comment (`.claude/rules/working-agreement.md` — Comments); the body never carries it, and when nothing qualifies nothing is posted

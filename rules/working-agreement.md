@@ -90,8 +90,8 @@ These rules govern every written output — rules, skills, documents, Issue and 
 
 ## Commits And Pull Requests
 
-- An agent commits completed logical units without asking, and pushes without asking too, batching pushes — each push triggers a CI run — rather than pushing every commit.
-- When an agent opens its PR: `implement-issue` — Checkpoints. Who merges it: `coordinate` — Who decides what.
+- An agent commits completed logical units without asking, and pushes without asking too, batching pushes — each push to a PR that is ready for review triggers a CI run — rather than pushing every commit.
+- When an agent opens its PR: `implement-issue` — Checkpoints. When it marks it ready for review: `.claude/rules/git-workflow.md` — Pull Requests. Who merges it: `coordinate` — Who decides what.
 
 ## Build And Validation
 

@@ -34,7 +34,7 @@ Follow `.claude/rules/git-workflow.md` — Pull Requests (read it first):
 
 2. **Create the pull request**
    - Run `git push -u origin <branch-name>` if needed
-   - Create the PR with `gh pr create`
+   - Create the PR as a draft with `gh pr create --draft`
    - Print the URL of the created PR
 
 3. **Self-review the diff**

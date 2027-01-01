@@ -25,6 +25,7 @@ hands over — a PR, a report, an answer — is treated as a claim to refute, no
 | Design, split, procedure — any judgment call an agent raises | Coordinator: decide and answer, with the reason |
 | How the product looks or feels to its user; a shape that goes beyond the Issue's scope | User: ask, with options and a recommendation |
 | Merging a change to what `ai-docs/shared/` holds | Coordinator, on its own reading of the diff |
+| Marking an Issue's PR ready for review (`.claude/rules/git-workflow.md` — Pull Requests) | Coordinator, once the attempt to refute it has come up empty (step 6) |
 | Filing an Issue, merging a PR of the project, anything that spends money or leaves the repository | User, unless they granted a standing approval for that kind of change |
 | Adding a guardrail | User: ask, with options and a recommendation (`.claude/rules/working-agreement.md` — While Editing) |
 
@@ -232,7 +233,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
      rejection is judged again
    - A design question the review loop's findings open, or one step 5 missed, is still raised
      here — late is better than merged
-   - Confirm the checks, the review loop, and the runtime verification the change type requires
+   - Confirm the validation, the review loop, and the runtime verification the change type requires
      (`.claude/rules/project-validation.md`) all refer to the final tip; changes requested
      after a review converged need a fresh review of that tip. For a merge of `main` without a
      conflict, what step 7 asks for is enough
@@ -240,9 +241,12 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    Decide from what the examiner brings back (Who reads what). When the work falls short, send
    the agent a concrete instruction — what to change and why — and have it refuted again. That
    a verification or a record has to be made again is no reason to leave a finding that belongs in
-   this PR (`implement-issue`, step 7) until after the merge. Only work
-   that survives reaches the user, and the report says what the attempt covered and what it could
-   not reach.
+   this PR (`implement-issue`, step 7) until after the merge. Work
+   that survives is marked ready for review: tell its agent. The agent's next `DONE` (`ship-issue` —
+   Report the result) is a claim as well: confirm on the PR's head that every check is green and that
+   the record holds when the project requires one, and have what was pushed since the attempt read
+   like the rest. Only then does the work reach the user, and the report says what the attempt covered
+   and what it could not reach.
 7. **Order the merges** — the coordinator decides the order in which open PRs merge and tells
    their agents:
    - A PR whose runtime-verification record is bound to its head commit goes first, since the
@@ -255,7 +259,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
 8. **Report** — tell the user, per PR: the outcome, the design verdict and its reason, what
    was verified and what was not, and anything found on the side. Unless the merge is
    the coordinator's to decide or a standing approval covers it, ask for it by giving the command
-   that merges the PR. Every other PR the report names has merged, merges under a standing approval, or is still in progress, and the
+   that merges the PR, and only for a PR that is ready for review and has passed step 6 to its end. Every other PR the report names has merged, merges under a standing approval, or is still in progress, and the
    report says which. Keep every question still waiting on the user in one numbered list, repeated at the end
    of each report until answered.
 
