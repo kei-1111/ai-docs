@@ -39,6 +39,7 @@ To **raise** something, the coordinator asks the user, an agent sends the coordi
 |---|---|---|---|
 | Implementation — the default once the plan is settled | Agent | GPT | `codex-implementer` agent (procedure: `codex-implement` skill) |
 | Implementation that needs judgment while typing (architecture, UI aesthetics), or when the Codex CLI is unavailable | Agent | Claude | `implementer` agent, or direct edits for a Small change |
+| A change to what `ai-docs/shared/` holds | Coordinator | Claude | A subagent (`ai-docs/shared/README.md` — Editing and updating) |
 | Independent review | Agent | Claude | `rules-reviewer` and `code-reviewer` agents, run independently |
 | Refuting a plan, a diff, a PR, a claim, or an opinion before relying on it | Coordinator | Claude | `examiner` agent |
 | Cross-model review — project conventions | Agent | GPT | `codex-review` skill |

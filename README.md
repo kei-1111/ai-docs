@@ -89,15 +89,19 @@ agent there, so the user can watch it in the Orca app.
 
 ## Editing and updating
 
-The canonical copy lives here — never edit the files through a consumer's symlinks without
-pushing from the submodule. A change here is an Issue of the consumer that needs it, implemented
-by that Issue's agent in the submodule checkout. It goes
-through a pull request that is merged into `main`, without an Issue in this repository: its branch is
-`<type>/<short-description>`, and its title is the Conventional Commits line of the change. Then
-in each consumer move the pin as `ship-issue` — Commit says. When the update adds or removes skills, agents, rules, or scripts,
-also re-run `ai-docs/shared/install.sh --claude [--codex]`: it lays the new links and removes
-the ones into the shared directory that no longer apply. Consumers pin a commit, so an upstream
-change never applies silently.
+The canonical copy lives here — never edit the files through a consumer's symlinks. A change here has
+no Issue in any repository, and so no Issue's agent: the coordinator starts a subagent that implements
+it in a working clone of this repository and opens the pull request, then reads the diff itself and
+merges it into `main`. The branch is `<type>/<short-description>`, and the title is the Conventional
+Commits line of the change.
+
+Each move of a consumer's pin is an Issue of that consumer, the only kind of Issue a change here
+leads to. The Issue says which commit the pin moves to and what the consumer adapts to it, never the
+content of the change here as a specification. Its agent moves the pin as `ship-issue` — Commit says.
+When the update adds or removes skills, agents, rules, or scripts, also re-run
+`ai-docs/shared/install.sh --claude [--codex]`: it lays the new links and removes the ones into the
+shared directory that no longer apply. Consumers pin a commit, so an upstream change never applies
+silently.
 
 Prerequisites: the `codex` CLI installed and authenticated, for the `codex-*` skills, the
 `codex-implementer` agent, and `second-opinion`; the Antigravity CLI `agy` on `PATH` and signed
