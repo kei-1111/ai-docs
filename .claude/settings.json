@@ -1,0 +1,5 @@
+{
+  "env": {
+    "GIT_CONFIG_PARAMETERS": "'hook.refuse-agent-push-to-main.event'='pre-push' 'hook.refuse-agent-push-to-main.command'='f() { case $2 in file://*) return 0;; esac; case ${2%%:*} in \"$2\"|*/*) return 0;; esac; LC_ALL=C grep \" refs/heads/main [0-9a-f]*$\" >/dev/null; [ $? -eq 1 ] && return 0; echo \"refused: an agent does not push to main\" >&2; return 1; }; f'"
+  }
+}

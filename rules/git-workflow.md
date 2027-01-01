@@ -39,5 +39,5 @@ create-commit / create-issue / create-pr / triage-pr-reviews skills. Project-spe
 
 ## Prohibited
 
-- Direct push to the `main` branch
+- Direct push to the `main` branch — never work around a refused push
 - Force push on shared branches
