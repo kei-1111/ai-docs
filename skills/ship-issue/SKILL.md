@@ -47,8 +47,8 @@ with the coordinator — it never reimplements an inner skill's logic.
 5. **Ready** — when the coordinator says so, mark the PR ready for review with `gh pr ready`
    (`.claude/rules/git-workflow.md` — Pull Requests)
 6. **Watch** — from then on, track the PR in the background with scheduled wakeups until the branch
-   is conflict-free and every check is green but one that reports the record of step 7. This watch covers CI and conflicts only; PR review comments
-   enter through `triage-pr-reviews`, when the coordinator asks for it:
+   is conflict-free and every check is green but one that reports the record of step 7. This watch covers CI and conflicts only; the
+   review comments on the PR are the coordinator's to read (`coordinate`, step 6):
    - CI failure: investigate it first and report it with the failing output in a `QUESTION`. A known
      infra flake (per the project CI rule, when one exists) is rerun (`gh run rerun`) only once the
      coordinator agrees

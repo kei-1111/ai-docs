@@ -104,7 +104,7 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
      work should be done, ask that as a single pick-one question
    - A request to only record something, a backlog, or a checklist batch ends with the Issue filed
    - A further step on a change in flight — an implementation by a given model, a review by a further
-     one, a commit, a PR, its review comments, driving the app — is asked of the Issue's agent, whose
+     one, a commit, a PR, driving the app — is asked of the Issue's agent, whose
      worktree has the head checked out
 
    Work that becomes an Issue goes through `create-issue`. The coordinator never implements on its
@@ -242,9 +242,15 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    the agent a concrete instruction — what to change and why — and have it refuted again. That
    a verification or a record has to be made again is no reason to leave a finding that belongs in
    this PR (`implement-issue`, step 7) until after the merge. Work
-   that survives is marked ready for review: tell its agent. The agent's next `DONE` (`ship-issue` —
-   Report the result) is a claim as well: confirm on the PR's head that every check is green and that
-   the record holds when the project requires one, and have what was pushed since the attempt read
+   that survives is marked ready for review: tell its agent.
+
+   The review comments on a PR that is ready are the coordinator's to read, each a claim to check as in
+   step 4; what has to be fixed goes to the agent as a concrete instruction. Read them at the agent's
+   next `DONE` and, where a record is needed, also before handing over the resource for it, so that no
+   such fix voids the record.
+
+   That `DONE` (`ship-issue` — Report the result) is a claim as well: confirm on the PR's head that
+   every check is green and that the record holds when the project requires one, and have what was pushed since the attempt read
    like the rest. Only then does the work reach the user, and the report says what the attempt covered
    and what it could not reach.
 7. **Order the merges** — the coordinator decides the order in which open PRs merge and tells
