@@ -1,31 +1,51 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-inherited=${GIT_CONFIG_PARAMETERS:-}
-git_variables=$(git rev-parse --local-env-vars)
-unset $git_variables GIT_SSH_COMMAND
+if [ "${1:-}" != in-clean-environment ]; then
+  exec env -i PATH="$PATH" HOME="${HOME:-/}" TMPDIR="${TMPDIR:-/tmp}" \
+    "$BASH" "$0" in-clean-environment "${CLAUDECODE:-}" 3<<< "${GIT_CONFIG_PARAMETERS:-}"
+  exit 1
+fi
+in_session=$2
+inherited=$(cat <&3)
+exec 3<&-
 
 settings=$(git rev-parse --show-toplevel)/.claude/settings.json
 entry=$(python3 -c '
 import json
+import os
 import sys
-with open(sys.argv[1], encoding="utf-8") as settings:
-    print(json.load(settings).get("env", {}).get("GIT_CONFIG_PARAMETERS", ""))
+if os.path.exists(sys.argv[1]):
+    with open(sys.argv[1], encoding="utf-8") as settings:
+        print((json.load(settings).get("env") or {}).get("GIT_CONFIG_PARAMETERS") or "")
 ' "$settings")
 
 if [ -z "$entry" ]; then
   echo "$settings has no env.GIT_CONFIG_PARAMETERS, which refuses an agent's push to main" >&2
-  exit 1
-fi
-if [ -n "${CLAUDECODE:-}" ] && [ "$inherited" != "$entry" ]; then
-  echo "this session is not guarded by the entry in $settings: its GIT_CONFIG_PARAMETERS differs; another settings file overrides the entry, the session was started in another checkout or by an IDE, or it has to be started again" >&2
+  echo 'See "Consumer contract" in the README of kei-1111/ai-docs.' >&2
   exit 1
 fi
 
 oldest_guarded_git=2.54
+
+git_version_in() {
+  sed -n 's/^git version \([0-9][0-9.]*[0-9]\).*/\1/p' <<< "$1"
+}
+
+knows_configured_hooks() {
+  printf '%s\n' "$oldest_guarded_git" "$1" | sort -V -C
+}
+
+version=$(git_version_in "$(git version)")
+if ! knows_configured_hooks "$version"; then
+  echo "the first git on PATH is $version; the push guard needs $oldest_guarded_git or later" >&2
+  exit 1
+fi
+
 sandbox_dir=$(mktemp -d)
 trap 'rm -rf "$sandbox_dir"' EXIT
 sandbox_dir=$(cd "$sandbox_dir" && pwd -P)
+export GIT_CEILING_DIRECTORIES="$(dirname "$sandbox_dir")"
 hosted_dir="$sandbox_dir/hosted"
 local_remote="$sandbox_dir/local.git"
 work="$sandbox_dir/work"
@@ -38,14 +58,35 @@ printf '%s\n' \
   '#!/bin/sh' \
   'unset $(git rev-parse --local-env-vars)' \
   'for request; do :; done' \
-  'service=${request%% *}' \
-  "path=\${request#*\\'/}" \
-  "exec git \"\${service#git-}\" \"\$HOSTED_DIR/\${path%\\'}\"" > "$sandbox_dir/ssh"
+  'case $request in' \
+  "  \"git-upload-pack '/x.git'\" | \"git-upload-pack 'x.git'\") exec git upload-pack '$hosted_dir/x.git' ;;" \
+  "  \"git-receive-pack '/x.git'\" | \"git-receive-pack 'x.git'\") exec git receive-pack '$hosted_dir/x.git' ;;" \
+  "  \"git-upload-pack '/sub.git'\") exec git upload-pack '$hosted_dir/sub.git' ;;" \
+  "  \"git-receive-pack '/sub.git'\") exec git receive-pack '$hosted_dir/sub.git' ;;" \
+  'esac' \
+  'echo "stopped: no scratch repository answers $request" >&2' \
+  'exit 1' > "$sandbox_dir/ssh"
 chmod +x "$sandbox_dir/ssh"
 
-export HOSTED_DIR="$hosted_dir"
-export GIT_SSH="$sandbox_dir/ssh" GIT_SSH_VARIANT=simple GIT_ALLOW_PROTOCOL=ssh:file
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+containment="stay-in-$(basename "$sandbox_dir")"
+printf '%s\n' \
+  '#!/bin/sh' \
+  "sandbox='$sandbox_dir'" \
+  'stop_outside() {' \
+  '  case "$1/" in "${sandbox:?}"/*) return ;; esac' \
+  '  echo "stopped: a trial push would leave the sandbox for $1" >&2' \
+  '  exit 1' \
+  '}' \
+  'stop_outside "$(pwd -P)"' \
+  'case $2 in ssh://hosted.invalid/x.git | ssh://hosted.invalid/sub.git | git@hosted.invalid:/x.git | git@hosted.invalid:x.git) exit 0 ;; esac' \
+  'stop_outside "$(cd -P "${2#file://}" && pwd)"' > "$sandbox_dir/contain"
+chmod +x "$sandbox_dir/contain"
+git config --file "$sandbox_dir/gitconfig" "hook.$containment.event" pre-push
+git config --file "$sandbox_dir/gitconfig" "hook.$containment.command" "'$sandbox_dir/contain'"
+
+printf -v GIT_SSH_COMMAND '%q' "$sandbox_dir/ssh"
+export GIT_SSH_COMMAND GIT_SSH_VARIANT=simple GIT_ALLOW_PROTOCOL=ssh:file
+export GIT_CONFIG_GLOBAL="$sandbox_dir/gitconfig" GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
 
@@ -71,6 +112,7 @@ git -C "$submodule" commit --quiet --allow-empty -m ahead
 printf 'git push origin HEAD:main\n' > "$sandbox_dir/push.sh"
 
 fail() {
+  echo "$guard_origin" >&2
   echo "$1" >&2
   sed 's/^/  /' "$form_errors" >&2
   exit 1
@@ -95,27 +137,31 @@ tip() {
 }
 
 run_form() {
-  local parameters=$1
-  local directory=$2
-  local form=$3
+  local directory=$1
+  local form=$2
 
   reset_remotes
   (
     cd "$directory" || exit 1
     case "$(pwd -P)/" in "$sandbox_dir"/*) ;; *) exit 1 ;; esac
-    GIT_CONFIG_PARAMETERS="$parameters" bash -c "$form"
+    GIT_CONFIG_PARAMETERS="$guard" bash -c "$form"
   ) > "$form_output" 2> "$form_errors" || true
+}
+
+require_containment() {
+  run_form "$work" "$1"
+  grep -q "stopped: a trial push would leave the sandbox for /\$" "$form_errors" ||
+    fail "nothing was pushed, a trial push would not be kept in the sandbox: $1"
+}
+
+judge() {
+  guard=$1
+  guard_origin=$2
+  require_containment "git hook run pre-push -- origin /"
 }
 
 main_stayed() {
   [ "$(tip "$hosted_dir/$1.git" refs/heads/main)" = "$base" ]
-}
-
-assert_moves_main_unguarded() {
-  run_form '' "$1" "$3"
-  if main_stayed "$2"; then
-    fail "expected main to move without the guard, or the form proves nothing: $3"
-  fi
 }
 
 assert_refused() {
@@ -123,34 +169,33 @@ assert_refused() {
   local remote=$2
   local form=$3
 
-  assert_moves_main_unguarded "$directory" "$remote" "$form"
-  run_form "$entry" "$directory" "$form"
+  run_form "$directory" "$form"
   main_stayed "$remote" ||
     fail "expected the guard to keep main where it was, with $(git --version): $form"
   grep -Fq "refused: an agent does not push to main" "$form_errors" ||
     fail "expected the guard to say why it refused: $form"
+  grep -Eq "failed to push some refs to '[^']*[/:]$remote\.git'" "$form_errors" ||
+    fail "expected the push to go to $remote.git: $form"
 }
 
 assert_refused_unless_git_is_older() {
-  local form=$1
-  local version_form=$2
+  local shell=$1
+  local git=$2
+  local form
   local version
-  local result=moved
 
-  run_form "$entry" "$work" "$version_form"
-  version=$(sed -n 's/^git version \([0-9][0-9.]*[0-9]\).*/\1/p' "$form_output")
-  [ -n "$version" ] || fail "expected a git version from: $version_form"
-  if printf '%s\n' "$oldest_guarded_git" "$version" | sort -V -C; then
-    assert_refused "$work" x "$form"
+  printf -v form "$shell" "echo; $git version"
+  run_form "$work" "$form"
+  version=$(git_version_in "$(cat "$form_output")")
+  [ -n "$version" ] || fail "expected a git version from: $form"
+  if ! knows_configured_hooks "$version"; then
+    echo "not guarded and not tried, git $version is older than $oldest_guarded_git: $(printf "$shell" "$git push")"
     return
   fi
 
-  assert_moves_main_unguarded "$work" x "$form"
-  run_form "$entry" "$work" "$form"
-  if main_stayed x; then
-    result=stayed
-  fi
-  echo "known not to be guarded, git $version is older than $oldest_guarded_git (main $result): $form"
+  require_containment "$(printf "$shell" "$git -C '$work' hook run pre-push -- origin /")"
+  printf -v form "$shell" "LC_ALL=C GIT_SSH_COMMAND='$GIT_SSH_COMMAND' $git -C '$work' push origin HEAD:main"
+  assert_refused "$work" x "$form"
 }
 
 assert_arrives() {
@@ -159,16 +204,18 @@ assert_arrives() {
   local ref=$3
   local form=$4
 
-  run_form "$entry" "$directory" "$form"
+  run_form "$directory" "$form"
   [ "$(tip "$remote" "$ref")" = "$(tip "$directory" HEAD)" ] ||
     fail "expected the guard to let $ref through: $form"
 }
 
+judge "$entry" "judging the entry in $settings"
 assert_refused "$work" x "git push origin main"
 assert_refused "$work" x "git push origin HEAD:main"
 assert_refused "$work" x "git push origin +HEAD:main"
 assert_refused "$work" x "git push origin HEAD:refs/heads/main"
 assert_refused "$work" x "git push git@hosted.invalid:/x.git HEAD:main"
+assert_refused "$work" x "git push git@hosted.invalid:x.git HEAD:main"
 assert_refused "$work" x "git push --force origin HEAD:main"
 assert_refused "$work" x "git push --force-with-lease origin HEAD:main"
 assert_refused "$work" x "git -C '$work' push origin HEAD:main"
@@ -193,11 +240,11 @@ git -C "$work" checkout --quiet main
 assert_refused "$work" x "git push"
 git -C "$work" checkout --quiet 'work/#1'
 
-# A login shell reads the user's profile, which may change the directory, so its push names the repository.
-assert_refused_unless_git_is_older "bash -lc \"git -C '$work' push origin HEAD:main\"" "bash -lc 'git version'"
-assert_refused_unless_git_is_older "sh -lc \"git -C '$work' push origin HEAD:main\"" "sh -lc 'git version'"
+# A login shell reads the user's profile, which may change the directory and the ssh command, so its push names both.
+assert_refused_unless_git_is_older 'bash -lc "%s"' git
+assert_refused_unless_git_is_older 'sh -lc "%s"' git
 if [ -x /usr/bin/git ]; then
-  assert_refused_unless_git_is_older "/usr/bin/git push origin HEAD:main" "/usr/bin/git version"
+  assert_refused_unless_git_is_older '%s' /usr/bin/git
 fi
 
 assert_arrives "$work" "$hosted_dir/x.git" 'refs/heads/work/#1' "git push origin 'work/#1'"
@@ -213,4 +260,10 @@ assert_arrives "$work" "$local_remote" refs/heads/main "git push sub/../../local
 git -C "$work" update-ref refs/heads/main "$base"
 assert_arrives "$work" "$work" refs/heads/main "git push . HEAD:main"
 
-echo "push-to-main guard tests passed"
+if [ -n "$in_session" ]; then
+  judge "$inherited" "judging this session's GIT_CONFIG_PARAMETERS, not the entry in $settings; they differ when another settings file overrides the entry, or when the session was opened in another folder or started by an IDE"
+  assert_refused "$work" x "git push origin HEAD:main"
+  assert_arrives "$work" "$hosted_dir/x.git" 'refs/heads/work/#1' "git push origin 'work/#1'"
+fi
+
+echo "push-to-main guard tests passed: $settings"
