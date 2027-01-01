@@ -72,11 +72,17 @@ To **raise** something, the coordinator asks the user, an agent sends the coordi
 - Escalate when stuck: after a few failed attempts without a confirmed root cause, stop and raise it instead of applying speculative fixes.
 - A guardrail (a hook, a deny list, a defensive mechanism) needs the user's go-ahead before it is added: raise it first, never add one unannounced.
 
+## Waiting And Compacting
+
+- A wait ends on a notice: a message, or the exit of a background command that ends when the awaited thing is done. That command may poll; the session never wakes on a schedule to look.
+- The coordinator and an agent compact before a wait and at each boundary — the PR opened, a review round ended, a merge — after writing what must survive to their notes or working folder: every step re-reads the whole conversation.
+
 ## Writing
 
-These rules govern every written output — rules, skills, documents, Issue and PR bodies, reports:
+These rules govern every written output — rules, skills, documents, Issue and PR bodies, messages between the coordinator and agents, briefs, reports:
 
 - Concise: one clear statement over repeated wording, exhaustive safeguards, or speculative edge cases.
+- Messages, briefs, and reports carry only the points; the detail goes to a file named by its path. A brief to a subagent asks for its conclusion and the deciding evidence, and sets a length limit.
 - Readable with no prior context: a first-time reader needs no access to the discussion, session, or superseded version that produced the text.
 - Present state only: describe what is or what to do — never the path there (no "previously" / "was" / "now", no reactions to earlier versions, no deliberation or process narration).
 - Scannable: short bullets or tables over dense prose where the content allows.

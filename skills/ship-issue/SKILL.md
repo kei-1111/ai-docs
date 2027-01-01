@@ -46,12 +46,17 @@ with the coordinator — it never reimplements an inner skill's logic.
    - What the brief asks for besides
 5. **Ready** — when the coordinator says so, mark the PR ready for review with `gh pr ready`
    (`.claude/rules/git-workflow.md` — Pull Requests)
-6. **Watch** — from then on, track the PR in the background with scheduled wakeups until the branch
-   is conflict-free, every check is green but one that reports the record of step 7, no requested
-   review is still to arrive, and every comment a reviewer left is fixed or rejected:
-   - Review comments, in the review's own text and on lines of the diff: treat each as
-     `implement-issue`, step 7 treats a finding of `codex-review`. Push the fixes together, with that
-     of a CI failure when there is one: each push can bring a further review
+6. **Watch** — from then on, wait on the PR (`.claude/rules/working-agreement.md` — Waiting And
+   Compacting) with background commands — `gh pr checks <N> --watch` or `gh run watch <id>` for the
+   checks, a shell loop over `gh` that exits on a new review, comment, or conflict — and act on each
+   one's completion notice, until the branch is conflict-free, every check is green
+   but one that reports the record of step 7, no requested review is still to arrive, and every
+   comment a reviewer left is fixed or rejected:
+   - Review comments — what a reviewer wrote in the review's own text, on lines of the diff, or in the
+     PR's conversation, not what the agent's own automation posts there (a
+     runtime-verification record, a report link): treat each as `implement-issue`, step 7 treats a
+     finding of `codex-review`. Push the fixes together, with that of a CI failure when there is one:
+     each push can bring a further review
    - CI failure: investigate it first and report it with the failing output in a `QUESTION`. A known
      infra flake (per the project CI rule, when one exists) is rerun (`gh run rerun`) only once the
      coordinator agrees

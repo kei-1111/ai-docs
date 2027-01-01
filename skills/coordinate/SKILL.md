@@ -332,9 +332,10 @@ continuing.
 The exchanges with the agents fill the coordinator's context: each response gets slower, and old
 decisions are pushed out. The coordinator cannot compact its own context, so it asks the user to:
 
-- When: a batch of merges is in, every question the user has not answered is in the notes, no
-  examination is running, and every agent that waits for an answer from the coordinator has it, or
-  its question is one of those in the notes. Not before
+- When: at the points `.claude/rules/working-agreement.md` — Waiting And Compacting names, once
+  every question the user has not answered is in the notes, no examination is running, and every
+  agent that waits for an answer from the coordinator has it, or its question is one of those in the
+  notes
 - Before asking, it brings the notes above up to date
 - With the request it gives the user the text to pass along with the compaction, saying what the
   summary has to keep
