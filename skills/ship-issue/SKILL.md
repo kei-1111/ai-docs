@@ -28,11 +28,8 @@ with the coordinator — it never reimplements an inner skill's logic.
    `BLOCKED`. Per logical unit: stage only that unit's files, confirm `git diff --staged` matches the
    reviewed diff (with a submodule in the change: `implement-issue` — Checkpoints), and run
    `create-commit` — repeat until everything reviewed is committed. Self-contained, cherry-pickable
-   units are what keep the work reviewable and reversible. With a submodule in the change, its
-   reviewed branch goes first, once the validated diff is accepted: push it, open its pull request in
-   its own repository, and ask for the merge with a `QUESTION` that names the pull request. Once it is
-   merged, point the submodule at the merge commit — validating again when that commit's tree is not
-   the reviewed one — and commit that here
+   units are what keep the work reviewable and reversible. A submodule's pin moves only to a
+   commit already merged into that submodule's `main`
 3. **Create PR** — run `create-pr` when `implement-issue` — Checkpoints lets the PR open, on a stacked
    branch only as Working with the coordinator says; a deviation
    from the Issue is already in the Issue body (`.claude/rules/git-workflow.md` — Issues), so the PR
@@ -77,7 +74,7 @@ names, by `SendMessage`; the first line is the kind and the Issue number.
 
 | Kind | Sent for | Then |
 |---|---|---|
-| `QUESTION` | A decision that the Issue, the rules, and the code leave open; a shape that goes beyond the Issue; a new guardrail or heavy dependency; a shared resource; the merge of a submodule's pull request | Wait for the answer, going on with the work that does not depend on it |
+| `QUESTION` | A decision that the Issue, the rules, and the code leave open; a shape that goes beyond the Issue; a new guardrail or heavy dependency; a shared resource | Wait for the answer, going on with the work that does not depend on it |
 | `BLOCKED` | Work that cannot go on: an operation refused, a precondition that does not hold | Wait |
 | `CHECKPOINT` | The plan and the validated diff; where the work goes on from after a restart; a shared resource returned; a notice the project's rules ask for | The plan and the diff: as `implement-issue` — Checkpoints says. The others need no answer |
 | `DONE` | The completion report (step 5); the report of further work the coordinator asked for, of a later result, or of a chain it stopped | Only step 6 and what the coordinator asks for remain |

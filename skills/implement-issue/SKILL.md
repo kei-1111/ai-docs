@@ -97,10 +97,8 @@ unmerged:
 The last command prints the tree id.
 
 Every diff of the change — this snapshot, the one the reviewers read, the staged one checked
-before a commit, the final one — is taken with `--submodule=diff`, which shows a submodule's
-changes in full only once they are committed there: commit them first through `create-commit`, on
-the branch of the submodule's own pull request, without pushing. What follows the review is in
-`ship-issue` — Commit.
+before a commit, the final one — is taken with `--submodule=diff`, which shows in full what a
+moved submodule pin brings in. What follows the review is in `ship-issue` — Commit.
 
 ## Notes
 

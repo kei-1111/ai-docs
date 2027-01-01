@@ -105,7 +105,8 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
      worktree has the head checked out
 
    Work that becomes an Issue goes through `create-issue`. The coordinator never implements on its
-   own checkout: a change to the shared documents is an Issue like any other.
+   own checkout. How a change to what `ai-docs/shared/` holds is made is in
+   `ai-docs/shared/README.md` — Editing and updating.
 2. **Dispatch** — every Issue that produces a commit is implemented by its own agent in its own
    Orca worktree, on `<type>/#<N>`. From the main checkout:
    - Check with `git branch --all --list '*<type>/#<N>'` that the branch does not exist: Orca adds
@@ -227,8 +228,6 @@ Which model a subagent runs on is canonical in `.claude/rules/working-agreement.
    - Look for what the report leaves out: cases not exercised, paths the change touches but the
      verification did not, findings the agent's reviewers raised and it rejected — each
      rejection is judged again
-   - A submodule's pull request merges before the report arrives, so it is refuted this way when the
-     agent's `QUESTION` asks for its merge
    - A design question the review loop's findings open, or one step 5 missed, is still raised
      here — late is better than merged
    - Confirm the checks, the review loop, and the runtime verification the change type requires
