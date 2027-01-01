@@ -75,7 +75,7 @@ To **raise** something, the coordinator asks the user, an agent sends the coordi
 ## Waiting And Compacting
 
 - A wait ends on a notice: a message, or the exit of a background command that ends when the awaited thing is done. That command may poll; the session never wakes on a schedule to look.
-- The coordinator and an agent compact before a wait and at each boundary — the PR opened, a review round ended, a merge — after writing what must survive to their notes or working folder: every step re-reads the whole conversation.
+- The context of the coordinator and of an agent is compacted before a wait and at each boundary — the PR opened, a review round ended, a merge — once what must survive is written down: every step re-reads the whole conversation. No session can compact its own: an agent writes to its working folder, sends a `COMPACT-READY` (`ship-issue` — Working with the coordinator), and stops, and the coordinator sends the compaction to its terminal (`coordinate` — Dispatch). The coordinator's own: `coordinate` — Continuity.
 
 ## Writing
 
