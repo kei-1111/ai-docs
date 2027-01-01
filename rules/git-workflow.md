@@ -1,7 +1,7 @@
 # Git Workflow
 
 Core Git/GitHub conventions, loaded in every session. Step-by-step procedures live in the
-create-commit / create-issue / create-pr / triage-pr-reviews skills. Project-specific seams
+create-commit / create-issue / create-pr skills. Project-specific seams
 (scopes, test-suite mapping, hooks) live in `.claude/rules/git-workflow.project.md`.
 
 ## Commits
